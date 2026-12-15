@@ -5,7 +5,7 @@
 
 export const site = {
   name: "Cooper Lew",
-  tagline: "portfolio — projects and things I've built",
+  tagline: "UCI 2028 Computer Science Student",
   description: "Cooper Lew's portfolio — about me and my projects.",
   location: "irvine, california",
   email: "cooperwl@uci.edu",

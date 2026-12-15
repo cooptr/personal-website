@@ -48,7 +48,7 @@ export const github = {
   pinned: ["LidarViewer", "ProductMatch", "movie-night"],
   includeForks: false,
   /** Use when the real start date differs from the repo's creation date. */
-  yearOverrides: { "movie-night": "2025" } as Record<string, string>,
+  yearOverrides: {} as Record<string, string>,
   /** Used only when a repo has no GitHub description and no README. */
   fallbackSummaries: {
     "movie-night":
@@ -86,7 +86,7 @@ export const fallbackProjects: Project[] = [
   },
   {
     name: "movie-night",
-    year: "2025",
+    year: "2026",
     summary:
       "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
     tags: ["python", "asyncio", "beautifulsoup"],

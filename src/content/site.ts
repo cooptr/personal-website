@@ -6,41 +6,21 @@
 export const site = {
   name: "your name",
   tagline: "a small corner of the internet",
-  description: "Personal website — notes, projects and writing.",
+  description: "Personal website — about me and my projects.",
   location: "somewhere, earth",
   email: "you@example.com",
   updated: "2026-12-14",
+  github: "https://github.com/cooptr",
   links: [
-    { label: "github", href: "https://github.com/" },
+    { label: "github", href: "https://github.com/cooptr" },
     { label: "email", href: "mailto:you@example.com" },
-    { label: "rss", href: "#" },
   ],
 };
 
 export const nav = [
-  { label: "index", href: "/" },
-  { label: "about", href: "/about" },
+  { label: "about", href: "/" },
   { label: "projects", href: "/projects" },
-  { label: "writing", href: "/writing" },
 ] as const;
-
-export const intro = [
-  "Welcome. This is my personal site — a quiet place to keep notes, projects and the occasional piece of writing.",
-  "It's built to be fast, readable and plain: no trackers, no popups, just pages.",
-];
-
-export const now = [
-  "learning more about web design",
-  "reading something good",
-  "working on this website",
-];
-
-export type Update = { date: string; text: string; href?: string };
-
-export const updates: Update[] = [
-  { date: "2026-12-14", text: "site launched", href: "/" },
-  { date: "2026-12-10", text: "wrote the first post", href: "/writing/hello-world" },
-];
 
 export type Project = {
   name: string;
@@ -56,7 +36,7 @@ export const projects: Project[] = [
     year: "2026",
     summary: "This site. Next.js, Tailwind and a single tokens.css file.",
     tags: ["next.js", "tailwind"],
-    href: "https://github.com/",
+    href: "https://github.com/cooptr",
   },
   {
     name: "project-two",

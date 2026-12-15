@@ -8,8 +8,7 @@ The look is minimal "old web": olive and cream, monospace type, square boxes.
 | What | Where |
 | --- | --- |
 | Colors, fonts, sizes, spacing | `src/styles/tokens.css` (the single source of truth) |
-| Name, intro, links, projects, about | `src/content/site.ts` |
-| Blog posts | `src/content/posts.ts` |
+| Name, links, projects, about text | `src/content/site.ts` |
 | Page layout (header, sidebar, footer) | `src/app/layout.tsx`, `src/components/` |
 
 `src/app/globals.css` maps the tokens into Tailwind, so `bg-olive`, `text-ink`,

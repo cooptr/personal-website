@@ -49,7 +49,7 @@ export const projects: Project[] = [
   },
   {
     name: "movie-night",
-    year: "2026",
+    year: "2025",
     summary:
       "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
     tags: ["python", "asyncio", "beautifulsoup"],

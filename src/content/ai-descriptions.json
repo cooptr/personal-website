@@ -1,1 +1,20 @@
-{}
+{
+  "movie-night": {
+    "summary": "A web scraper for extracting movie titles from Letterboxd watchlists. It determines total page counts from watchlist metadata and fetches paginated HTML asynchronously using aiohttp with concurrency semaphores and randomized delays before parsing DOM nodes with BeautifulSoup.",
+    "tags": [
+      "python",
+      "beautifulsoup",
+      "aiohttp",
+      "asyncio",
+      "web scraping"
+    ],
+    "model": "gemini-3.8-flash",
+    "generatedAt": "2026-12-15T08:43:48.372Z",
+    "filesSent": [
+      "scrape_logic.py",
+      "scrape.py"
+    ],
+    "treeSha": "209c773ec737ce724651399beee77c20958959c8",
+    "promptVersion": 1
+  }
+}

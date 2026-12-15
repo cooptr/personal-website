@@ -5,15 +5,15 @@
 
 export const site = {
   name: "Cooper Lew",
-  tagline: "a small corner of the internet",
-  description: "Personal website — about me and my projects.",
-  location: "somewhere, earth",
-  email: "you@example.com",
+  tagline: "portfolio — projects and things I've built",
+  description: "Cooper Lew's portfolio — about me and my projects.",
+  location: "irvine, california",
+  email: "cooperwl@uci.edu",
   updated: "2026-12-14",
   github: "https://github.com/cooptr",
   links: [
     { label: "github", href: "https://github.com/cooptr" },
-    { label: "email", href: "mailto:you@example.com" },
+    { label: "email", href: "mailto:cooperwl@uci.edu" },
   ],
 };
 
@@ -69,7 +69,7 @@ export const about = {
     "Add a second paragraph about how you got here, or what you're working toward. Keep it plain and personal.",
   ],
   facts: [
-    { label: "based in", value: "somewhere, earth" },
+    { label: "based in", value: "irvine, california" },
     { label: "currently", value: "studying / working on ..." },
     { label: "interests", value: "web, design, books" },
     { label: "tools", value: "linux, vim, firefox" },

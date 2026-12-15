@@ -32,23 +32,34 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    name: "LidarViewer",
+    year: "2026",
+    summary:
+      "A lightweight 3D point cloud viewer for LiDAR scans (LAS 1.2–1.4) and ASCII PLY files. Orbit camera, live recoloring by height, intensity, confidence or classification, and an in-app file browser.",
+    tags: ["c++17", "opengl", "imgui", "cmake"],
+    href: "https://github.com/cooptr/LidarViewer",
+  },
+  {
+    name: "ProductMatch",
+    year: "2026",
+    summary:
+      "A Chrome/Edge side-panel extension with a small Node backend. It turns products you like into decision rules, audits product pages as you browse, and searches for matching alternatives.",
+    tags: ["typescript", "chrome extension", "hono", "llm"],
+    href: "https://github.com/cooptr/ProductMatch",
+  },
+  {
+    name: "movie-night",
+    year: "2026",
+    summary:
+      "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
+    tags: ["python", "asyncio", "beautifulsoup"],
+    href: "https://github.com/cooptr/movie-night",
+  },
+  {
     name: "personal-website",
     year: "2026",
-    summary: "This site. Next.js, Tailwind and a single tokens.css file.",
+    summary: "This site. Next.js and Tailwind, with every design value in a single tokens.css file.",
     tags: ["next.js", "tailwind"],
-    href: "https://github.com/cooptr",
-  },
-  {
-    name: "project-two",
-    year: "2026",
-    summary: "One or two sentences about what it does and why you made it.",
-    tags: ["python"],
-  },
-  {
-    name: "project-three",
-    year: "2025",
-    summary: "One or two sentences about what it does and why you made it.",
-    tags: ["typescript", "cli"],
   },
 ];
 

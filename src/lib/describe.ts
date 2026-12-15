@@ -1,22 +1,20 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
-import { cacheLife, cacheTag } from "next/cache";
 
 /*
  * Writes the projects-page description and tags for a repo with Gemini
  * (free tier), from its README, language mix, file list and a sample of its
  * files.
  *
- * Results are cached with "use cache: remote", keyed by the repo's file-tree
- * hash, so Gemini is only called again when the repo's files change (or when
- * AI_MODEL / PROMPT_VERSION below change). The /dev/github page has a button
- * to rewrite them all.
+ * This never runs inside the website: Next.js gives each cached render about
+ * 54 seconds, and Gemini can take longer. Instead scripts/describe-projects.ts
+ * runs it hourly in GitHub Actions and commits the results to
+ * src/content/ai-descriptions.json, which the site reads.
  */
 
 /** Override with GEMINI_MODEL, e.g. "gemini-3.5-flash-lite" if you hit limits. */
 export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 /** Bump to rewrite every description, e.g. after changing the prompt. */
-const PROMPT_VERSION = 1;
-export const AI_TAG = "ai-descriptions";
+export const PROMPT_VERSION = 1;
 
 /* Budgets for what gets sent per repo (characters). */
 const README_MAX = 20_000;
@@ -43,14 +41,6 @@ export type AiDescription = {
   generatedAt: string;
   filesSent: string[];
 };
-
-export type AiResult =
-  | { status: "ok"; value: AiDescription }
-  | { status: "off" | "error"; error?: string };
-
-export function aiEnabled() {
-  return Boolean(process.env.GEMINI_API_KEY);
-}
 
 /* ---- picking what to send --------------------------------------------- */
 
@@ -103,17 +93,22 @@ async function buildPrompt(repo: RepoInput) {
     parts.push(`<file path="${repo.readme.path}">\n${clip(repo.readme.text, README_MAX)}\n</file>`);
   }
 
-  for (const p of repo.files.filter((f) => MANIFESTS.test(f)).slice(0, 6)) {
-    const text = await readRaw(repo, p);
+  const manifests = repo.files.filter((f) => MANIFESTS.test(f)).slice(0, 6);
+  const manifestTexts = await Promise.all(manifests.map((p) => readRaw(repo, p)));
+  for (const [i, p] of manifests.entries()) {
+    const text = manifestTexts[i];
     if (!text) continue;
     sent.push(p);
     parts.push(`<file path="${p}">\n${clip(text, FILE_MAX)}\n</file>`);
   }
 
+  // Fetch candidates in parallel, then fill the budget in priority order.
+  const candidates = pickSources(repo.files).slice(0, 24);
+  const texts = await Promise.all(candidates.map((p) => readRaw(repo, p)));
   let budget = SOURCE_TOTAL;
-  for (const p of pickSources(repo.files)) {
+  for (const [i, p] of candidates.entries()) {
+    const text = texts[i];
     if (budget <= 0) break;
-    const text = await readRaw(repo, p);
     if (!text) continue;
     const chunk = clip(text, Math.min(FILE_MAX, budget));
     budget -= chunk.length;
@@ -150,23 +145,13 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-type Generated = { ok: true; value: AiDescription } | { ok: false; error: string };
-
-/**
- * Cached in the shared remote cache. The arguments are the cache key, so a
- * new tree hash (any change to the repo's files) means a new call.
- */
-async function generate(repo: RepoInput, treeSha: string, model: string, promptVersion: number): Promise<Generated> {
-  "use cache: remote";
-  cacheTag(AI_TAG);
-  void treeSha;
-  void promptVersion;
-
+/** Calls Gemini once. Throws with a readable message on failure. */
+export async function describeRepo(repo: RepoInput): Promise<AiDescription> {
   try {
     const { prompt, sent } = await buildPrompt(repo);
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const res = await ai.models.generateContent({
-      model,
+      model: AI_MODEL,
       contents: prompt,
       config: {
         systemInstruction: SYSTEM,
@@ -177,33 +162,18 @@ async function generate(repo: RepoInput, treeSha: string, model: string, promptV
     const text = res.text;
     if (!text) throw new Error(`Empty answer (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
     const parsed = JSON.parse(text) as { summary: string; tags: string[] };
-
-    cacheLife("max");
     return {
-      ok: true,
-      value: {
-        summary: parsed.summary.trim(),
-        tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
-        model,
-        generatedAt: new Date().toISOString(),
-        filesSent: sent,
-      },
+      summary: parsed.summary.trim(),
+      tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
+      model: AI_MODEL,
+      generatedAt: new Date().toISOString(),
+      filesSent: sent,
     };
   } catch (e) {
-    // Don't keep a failure around: try again within minutes.
-    cacheLife("minutes");
-    let error = e instanceof Error ? e.message : String(e);
     if (e instanceof ApiError) {
-      if (e.status === 429) error = "Gemini free-tier limit reached; will retry on a later check.";
-      else if (e.status === 400 || e.status === 403) error = `Gemini rejected the request (${e.status}): ${e.message}`;
-      else error = `Gemini API error ${e.status}: ${e.message}`;
+      if (e.status === 429) throw new Error("Gemini free-tier limit reached; will retry next run.");
+      throw new Error(`Gemini API error ${e.status}: ${e.message}`);
     }
-    return { ok: false, error };
+    throw e;
   }
-}
-
-export async function describeRepo(repo: RepoInput, treeSha: string): Promise<AiResult> {
-  if (!aiEnabled()) return { status: "off" };
-  const r = await generate(repo, treeSha, AI_MODEL, PROMPT_VERSION);
-  return r.ok ? { status: "ok", value: r.value } : { status: "error", error: r.error };
 }

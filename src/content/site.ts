@@ -40,7 +40,8 @@ export type Project = {
  *   tags     → repo topics, main languages, and libraries/tools detected
  *              from its files (package.json, CMakeLists.txt, imports, ...)
  * On the projects page, Gemini (free tier) rewrites the description and tags
- * from the repo's files (src/lib/describe.ts) when GEMINI_API_KEY is set. The about
+ * from the repo's files, via an hourly GitHub Action that commits
+ * src/content/ai-descriptions.json (see README). The about
  * page keeps the GitHub text above. Overrides below win on both pages.
  * Results are cached for an hour. In dev, /dev/github forces a fresh check
  * and gives a ready-to-paste override for each project.

@@ -31,19 +31,21 @@ The projects list is built from the public repos of `github.user`
 
 ### AI-written descriptions (projects page only)
 
-With `GEMINI_API_KEY` set (a free key from Google AI Studio), the projects page
-uses a description and tags written by Gemini (`src/lib/describe.ts`) from each
-repo's README, language mix, file tree, manifest files and a sample of its
-source files. The about page keeps the plain GitHub text.
+The projects page uses a description and tags written by Gemini (free tier)
+from each repo's README, language mix, file tree, manifest files and a sample
+of its source files. The about page keeps the plain GitHub text.
 
-- Gemini is only called for a repo when its files change: results are cached
-  with `"use cache: remote"`, keyed by the repo's file-tree hash. An hourly
-  check with no new pushes makes no calls.
-- The model defaults to `gemini-3.8-flash`; set `GEMINI_MODEL` to change it.
-- `/dev/github` has a "rewrite descriptions" button; bump `PROMPT_VERSION` in
-  `describe.ts` after editing the prompt.
-- Without a key, or if a call fails (e.g. the free-tier limit), the GitHub
-  text is used and it retries within minutes.
+- They're written by the **describe projects** GitHub Action
+  (`.github/workflows/describe-projects.yml`), hourly. It runs
+  `scripts/describe-projects.ts`, which only sends repos whose files changed,
+  and commits `src/content/ai-descriptions.json`. That commit redeploys the site.
+- The site never calls Gemini itself (a slow call would break builds and refreshes).
+- Setup: add a repository secret `GEMINI_API_KEY` (Settings → Secrets and
+  variables → Actions). A free key comes from Google AI Studio.
+- Rewrite now: Actions tab → describe projects → Run workflow (tick "force"
+  to redo unchanged repos). Locally: `GEMINI_API_KEY=... npx tsx scripts/describe-projects.ts [--force] [repo]`.
+- The model defaults to `gemini-3.8-flash` (`GEMINI_MODEL` to change it); bump
+  `PROMPT_VERSION` in `src/lib/describe.ts` after editing the prompt.
 - Free-tier prompts may be used by Google to improve its products. The repos
   are public, so nothing private is sent.
 - Overrides in `github.overrides` still win on both pages.

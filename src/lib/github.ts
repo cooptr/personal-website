@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { extraProjects, fallbackProjects, github, type Project } from "@/content/site";
-import { describeRepo, type AiResult } from "./describe";
+import { getAiDescription, type AiResult } from "./aiDescriptions";
 
 /*
  * Builds the project list from GitHub.
@@ -259,7 +259,7 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
     tagsOverridden: false,
     filesInRepo: 0,
     filesRead: [],
-    ai: { status: "off" },
+    ai: { status: "none" },
     page: { summary: "", summarySource: "none", tags: [], tagsSource: "none" },
   };
 
@@ -318,21 +318,7 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
   }
 
   // projects page: override → Gemini → the GitHub version above
-  report.ai = tree.sha
-    ? await describeRepo(
-        {
-          name: repo.name,
-          about: repo.description,
-          topics: repo.topics ?? [],
-          created: repo.created_at,
-          languages,
-          files,
-          readme: readmePath && readmeText ? { path: readmePath, text: readmeText } : null,
-          rawBase: `${RAW}/${github.user}/${repo.name}/${repo.default_branch}`,
-        },
-        tree.sha,
-      )
-    : { status: "error", error: "Couldn't read the repo's files." };
+  report.ai = getAiDescription(repo.name, tree.sha);
   const ai = "value" in report.ai ? report.ai.value : null;
   const removed = new Set(edit.removeTags ?? []);
   report.page = {
@@ -370,6 +356,7 @@ export async function getGithubProjects(): Promise<GithubResult> {
         href: r.url,
         detail: { summary: r.page.summary, tags: r.page.tags.slice(0, MAX_TAGS) },
       }));
+    // If the build skipped the AI step, refresh soon after deploy instead of in an hour.
     cacheLife("hours");
     return { ok: true, checkedAt, rateLimit: rate.value, projects: [...projects, ...extraProjects], reports };
   } catch (e) {

@@ -1,0 +1,48 @@
+# Hourly: asks Gemini (free tier) to describe any repo whose files changed,
+# and commits src/content/ai-descriptions.json. The commit triggers a deploy.
+name: describe projects
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rewrite every description, even for unchanged repos"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: describe-projects
+  cancel-in-progress: false
+
+jobs:
+  describe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Write descriptions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx tsx scripts/describe-projects.ts ${{ inputs.force && '--force' || '' }}
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- src/content/ai-descriptions.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/ai-descriptions.json
+          git commit -m "Update project descriptions"
+          git push

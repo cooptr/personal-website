@@ -5,9 +5,9 @@ import { Suspense } from "react";
 import { checkDevAccess } from "@/lib/devAccess";
 import { PageTitle } from "@/components/PageTitle";
 import { getGithubProjects } from "@/lib/github";
-import { AI_MODEL, aiEnabled } from "@/lib/describe";
+import { AI_MODEL } from "@/lib/describe";
 import { github } from "@/content/site";
-import { forceGithubCheck, rewriteDescriptions } from "./actions";
+import { forceGithubCheck } from "./actions";
 import { CopyButton } from "./CopyButton";
 import type { RepoReport } from "@/lib/github";
 
@@ -21,12 +21,12 @@ function overrideSnippet(r: RepoReport) {
 
 function aiStatus(r: RepoReport) {
   switch (r.ai.status) {
-    case "ok":
-      return `written ${time(r.ai.value.generatedAt)} by ${r.ai.value.model}; reused until the repo's files change`;
-    case "off":
-      return "off — set GEMINI_API_KEY";
-    case "error":
-      return `failed: ${r.ai.error}`;
+    case "current":
+      return `written ${time(r.ai.value.generatedAt)} by ${r.ai.value.model}`;
+    case "outdated":
+      return `written ${time(r.ai.value.generatedAt)}; the repo has changed since, so the next hourly run rewrites it`;
+    case "none":
+      return "not written yet — the hourly GitHub Action adds it (or run it now from the Actions tab)";
   }
 }
 
@@ -70,15 +70,13 @@ async function DevGithub() {
         </button>
         <span className="text-sm text-ink-muted">clears the 1-hour cache and fetches github.com/{github.user} now</span>
       </form>
-      <form action={rewriteDescriptions} className="mb-6 flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          className="cursor-pointer border border-olive-dark bg-cream-light px-3 py-1 font-bold text-olive-dark hover:bg-cream-dark"
-        >
-          rewrite descriptions
-        </button>
-        <span className="text-sm text-ink-muted">asks gemini again for every repo, even unchanged ones</span>
-      </form>
+      <p className="mb-6 text-sm">
+        to rewrite descriptions now:{" "}
+        <a href={`https://github.com/${github.user}/personal-website/actions/workflows/describe-projects.yml`}>
+          run the &ldquo;describe projects&rdquo; action
+        </a>{" "}
+        (tick &ldquo;force&rdquo; to redo unchanged repos). the site updates after the commit it makes is deployed.
+      </p>
 
       <table className="mb-6 w-full border-collapse border border-rule text-sm">
         <tbody>
@@ -94,9 +92,7 @@ async function DevGithub() {
             ["auth", process.env.GITHUB_TOKEN ? "GITHUB_TOKEN set" : "anonymous (60 requests/hour)"],
             [
               "gemini",
-              aiEnabled()
-                ? `on — ${AI_MODEL} (free tier), only called for repos whose files changed`
-                : "off — set GEMINI_API_KEY",
+              `${AI_MODEL} (free tier), run hourly by the "describe projects" GitHub Action; only repos whose files changed are sent`,
             ],
             ["projects shown", String(data.projects.length)],
           ].map(([k, v]) => (

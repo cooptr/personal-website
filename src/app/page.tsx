@@ -19,8 +19,8 @@ export default async function AboutPage() {
       <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
         {featured.map((p) => (
           <li key={p.name} className="flex">
-            <Link
-              href={`/projects#${p.name}`}
+            <a
+              href={p.href ?? `/projects#${p.name}`}
               className="group flex w-full flex-col border border-rule bg-cream text-ink no-underline hover:bg-cream-light hover:text-ink"
             >
               <div className="flex items-baseline justify-between gap-2 border-b border-rule bg-cream-light px-2 py-1 group-hover:bg-olive-dark group-hover:text-cream">
@@ -33,7 +33,7 @@ export default async function AboutPage() {
                   [{p.tags.slice(0, 3).join("] [")}]
                 </p>
               </div>
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

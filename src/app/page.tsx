@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/PageTitle";
-import { about, projects, site } from "@/content/site";
+import { about, site } from "@/content/site";
+import { getProjects } from "@/lib/github";
 
-export default function AboutPage() {
-  const featured = projects.slice(0, 3);
+export default async function AboutPage() {
+  const featured = (await getProjects()).slice(0, 3);
 
   return (
     <div className="max-w-prose">

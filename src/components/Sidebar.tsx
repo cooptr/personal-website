@@ -38,6 +38,15 @@ export function Sidebar() {
           ))}
         </ul>
       </Box>
+      {process.env.NODE_ENV === "development" && (
+        <Box title="dev">
+          <ul className="m-0 list-none p-0">
+            <li className="px-2">
+              <a href="/dev/github">github check</a>
+            </li>
+          </ul>
+        </Box>
+      )}
       <Box title="status" className="hidden md:block">
         <dl className="m-0 px-2">
           <dt className="text-ink-muted">location</dt>

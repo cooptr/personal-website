@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/PageTitle";
-import { projects, site } from "@/content/site";
+import { site } from "@/content/site";
+import { getProjects } from "@/lib/github";
 
 export const metadata: Metadata = { title: "projects" };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <div>
       <PageTitle sub={`${projects.length} entries`}>projects</PageTitle>

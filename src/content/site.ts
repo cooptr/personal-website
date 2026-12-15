@@ -30,13 +30,50 @@ export type Project = {
   href?: string;
 };
 
-export const projects: Project[] = [
+/*
+ * Projects come from GitHub automatically (see src/lib/github.ts).
+ * For each public repo of `user`:
+ *   year     → when the repo was created
+ *   summary  → the repo's "About" text, else the README's first paragraph,
+ *              else `fallbackSummaries` below
+ *   tags     → repo topics, main languages, and libraries/tools detected
+ *              from its files (package.json, CMakeLists.txt, imports, ...)
+ * Results are cached for an hour. In dev, /dev/github forces a fresh check.
+ */
+export const github = {
+  user: "cooptr",
+  /** Repos to leave off the site. */
+  hide: ["learnreact"],
+  /** Shown first, in this order. Everything else follows, newest first. */
+  pinned: ["LidarViewer", "ProductMatch", "movie-night"],
+  includeForks: false,
+  /** Use when the real start date differs from the repo's creation date. */
+  yearOverrides: { "movie-night": "2025" } as Record<string, string>,
+  /** Used only when a repo has no GitHub description and no README. */
+  fallbackSummaries: {
+    "movie-night":
+      "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
+  } as Record<string, string>,
+};
+
+/** Projects that aren't public repos (or don't live on GitHub), listed after the rest. */
+export const extraProjects: Project[] = [
+  {
+    name: "personal-website",
+    year: "2026",
+    summary: "This site. Next.js and Tailwind, with every design value in a single tokens.css file.",
+    tags: ["next.js", "tailwind"],
+  },
+];
+
+/** Shown only if GitHub can't be reached. */
+export const fallbackProjects: Project[] = [
   {
     name: "LidarViewer",
     year: "2026",
     summary:
       "A lightweight 3D point cloud viewer for LiDAR scans (LAS 1.2–1.4) and ASCII PLY files. Orbit camera, live recoloring by height, intensity, confidence or classification, and an in-app file browser.",
-    tags: ["c++17", "opengl", "imgui", "cmake"],
+    tags: ["c++", "opengl", "imgui", "cmake"],
     href: "https://github.com/cooptr/LidarViewer",
   },
   {
@@ -44,7 +81,7 @@ export const projects: Project[] = [
     year: "2026",
     summary:
       "A Chrome/Edge side-panel extension with a small Node backend. It turns products you like into decision rules, audits product pages as you browse, and searches for matching alternatives.",
-    tags: ["typescript", "chrome extension", "hono", "llm"],
+    tags: ["typescript", "chrome extension", "hono"],
     href: "https://github.com/cooptr/ProductMatch",
   },
   {
@@ -54,12 +91,6 @@ export const projects: Project[] = [
       "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
     tags: ["python", "asyncio", "beautifulsoup"],
     href: "https://github.com/cooptr/movie-night",
-  },
-  {
-    name: "personal-website",
-    year: "2026",
-    summary: "This site. Next.js and Tailwind, with every design value in a single tokens.css file.",
-    tags: ["next.js", "tailwind"],
   },
 ];
 

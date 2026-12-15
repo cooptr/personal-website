@@ -1,26 +1,107 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Expose tokens to Tailwind utilities (bg-olive, text-ink, max-w-site, ...) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-olive: var(--olive);
+  --color-olive-dark: var(--olive-dark);
+  --color-olive-deep: var(--olive-deep);
+  --color-cream: var(--cream);
+  --color-cream-light: var(--cream-light);
+  --color-cream-dark: var(--cream-dark);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+
+  --font-mono: var(--font-stack);
+
+  --text-xs: var(--size-xs);
+  --text-sm: var(--size-sm);
+  --text-base: var(--size-base);
+  --text-lg: var(--size-lg);
+  --text-xl: var(--size-xl);
+  --text-2xl: var(--size-2xl);
+
+  --max-width-site: var(--site-width);
+  --max-width-prose: var(--prose-width);
+  --width-sidebar: var(--sidebar-width);
+  --height-header: var(--header-height);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    font-family: var(--font-stack);
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    line-height: var(--line-body);
+    /* quiet dotted backdrop — texture without imagery */
+    background-color: var(--olive-deep);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--olive) 35%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 6px 6px;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  a:hover {
+    color: var(--olive-dark);
+    background-color: var(--cream-dark);
+  }
+  a:focus-visible {
+    outline: 2px dotted var(--olive-dark);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--olive);
+    color: var(--cream);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Section heading: "-- title ----------" style rule */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-8) 0 var(--space-3);
+    font-size: var(--size-lg);
+    font-weight: 700;
+    line-height: var(--line-tight);
+    color: var(--olive-dark);
+  }
+  .section-heading::after {
+    content: "";
+    flex: 1;
+    border-bottom: var(--border-width) dashed var(--olive);
+  }
+  .section-heading:first-child {
+    margin-top: 0;
+  }
+
+  /* Long-form text */
+  .prose-old p { margin: 0 0 var(--space-4); }
+  .prose-old h2 { font-size: var(--size-lg); font-weight: 700; color: var(--olive-dark); margin: var(--space-8) 0 var(--space-3); }
+  .prose-old ul { margin: 0 0 var(--space-4); padding-left: var(--space-6); list-style: square; }
+  .prose-old code {
+    background: var(--cream-light);
+    border: var(--border-width) solid var(--cream-dark);
+    padding: 0 var(--space-1);
+  }
+  .prose-old blockquote {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--olive);
+    color: var(--ink-muted);
+  }
 }

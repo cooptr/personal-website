@@ -1,0 +1,55 @@
+/*
+ * tokens.css — the design source of truth.
+ * Every color, font, size and spacing value used by the site lives here.
+ * Tailwind reads these through the @theme block in globals.css,
+ * so change a value here and it updates everywhere.
+ * Names here are deliberately not Tailwind namespaces (--olive, not
+ * --color-olive) so the @theme mapping never points a variable at itself.
+ */
+
+:root {
+  /* ---- color ---------------------------------------------------- */
+  --olive: #72803f;        /* primary: header band, accents (reference palette) */
+  --olive-dark: #4f5a2a;   /* link hover, sidebar headers, active nav */
+  --olive-deep: #2f3519;   /* page backdrop */
+  --cream: #f1e4bb;        /* content panels */
+  --cream-light: #f7efd6;  /* raised surfaces: code, table stripes */
+  --cream-dark: #e2d29f;   /* hover fills, subtle dividers */
+  --ink: #2b2a1f;          /* body text */
+  --ink-muted: #625e40;    /* dates, captions, metadata (5.2:1 on cream) */
+  --link: #5a6630;         /* links: olive, deepened to 4.9:1 on cream */
+  --rule: #72803f;         /* panel borders (same as olive) */
+
+  /* ---- type ----------------------------------------------------- */
+  --font-stack: "DejaVu Sans Mono", var(--font-plex-mono), ui-monospace,
+    "Menlo", "Consolas", monospace;
+
+  --size-xs: 0.75rem;    /* 12px — metadata, footer */
+  --size-sm: 0.875rem;   /* 14px — sidebar, captions */
+  --size-base: 1rem;     /* 16px — body */
+  --size-lg: 1.25rem;    /* 20px — section headings */
+  --size-xl: 1.75rem;    /* 28px — page titles */
+  --size-2xl: 2.625rem;  /* 42px — site title */
+
+  --line-body: 1.6;
+  --line-tight: 1.2;
+
+  /* ---- layout --------------------------------------------------- */
+  --site-width: 1010px;     /* outer frame */
+  --sidebar-width: 220px;
+  --prose-width: 68ch;      /* readable line length */
+  --header-height: 120px;
+
+  /* ---- space (4px base) ----------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* ---- borders -------------------------------------------------- */
+  --border-width: 1px;
+  --radius: 0px;            /* old web: square corners everywhere */
+}

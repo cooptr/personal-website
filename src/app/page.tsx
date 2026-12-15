@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/PageTitle";
-import { about, site } from "@/content/site";
+import { about, fallbackProjects, site } from "@/content/site";
 import { getProjects } from "@/lib/github";
 
 export default async function AboutPage() {
-  const featured = (await getProjects()).slice(0, 3);
+  const projects = await getProjects();
+  // Hand-picked in site.ts. Falls back to the saved copy if GitHub is down.
+  const featured = about.featured
+    .map((name) => projects.find((p) => p.name === name) ?? fallbackProjects.find((p) => p.name === name))
+    .filter((p) => p !== undefined);
 
   return (
     <div className="max-w-prose">

@@ -9,6 +9,7 @@ The look is minimal "old web": olive and cream, monospace type, square boxes.
 | --- | --- |
 | Colors, fonts, sizes, spacing | `src/styles/tokens.css` (the single source of truth) |
 | Name, links, about text | `src/content/site.ts` |
+| Project cards on the about page (hand-picked, never auto-updated) | `about.featured` in `src/content/site.ts` |
 | Which GitHub repos show, their order, hand edits | `github` settings in `src/content/site.ts` |
 | Page layout (header, sidebar, footer) | `src/app/layout.tsx`, `src/components/` |
 

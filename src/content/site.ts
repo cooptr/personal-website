@@ -114,4 +114,10 @@ export const about = {
     "Hi — I'm Cooper Lew. Write a few sentences here about who you are, what you do, and what you're interested in.",
     "Add a second paragraph about how you got here, or what you're working toward. Keep it plain and personal.",
   ],
+  /**
+   * The project cards on the about page, in this order. Hand-picked: new
+   * repos never show up here unless you add their name. The card text
+   * (summary, year, tags) still comes from GitHub or your overrides.
+   */
+  featured: ["LidarViewer", "ProductMatch", "movie-night"],
 };

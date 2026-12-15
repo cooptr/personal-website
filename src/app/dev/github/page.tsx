@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { Suspense } from "react";
+import { checkDevAccess } from "@/lib/devAccess";
 import { PageTitle } from "@/components/PageTitle";
 import { getGithubProjects } from "@/lib/github";
 import { github } from "@/content/site";
@@ -17,13 +20,34 @@ function overrideSnippet(r: RepoReport) {
 
 const time = (iso: string) => iso.replace("T", " ").slice(0, 19) + " UTC";
 
-export default async function DevGithubPage() {
-  if (process.env.NODE_ENV !== "development") notFound();
+export default function DevGithubPage() {
+  // Rendered per request (never prerendered), so the access check below
+  // always sees the live environment and the visitor's credentials.
+  return (
+    <Suspense fallback={<p className="m-0 text-ink-muted">loading…</p>}>
+      <DevGithub />
+    </Suspense>
+  );
+}
+
+async function DevGithub() {
+  // The proxy already checked this; checking again keeps the page safe even
+  // if the proxy's matcher ever changes.
+  const access = await checkDevAccess((await headers()).get("authorization"));
+  if (access !== "allowed") notFound();
   const data = await getGithubProjects();
 
   return (
     <div>
-      <PageTitle sub="development only — not available on the built site">dev / github</PageTitle>
+      <PageTitle
+        sub={
+          process.env.DEV_TOOLS_PASSWORD
+            ? "private — password protected"
+            : "development only — not available on the built site"
+        }
+      >
+        dev / github
+      </PageTitle>
 
       <form action={forceGithubCheck} className="mb-6 flex flex-wrap items-center gap-4">
         <button

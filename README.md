@@ -56,6 +56,22 @@ summary and tag came from, get a ready-to-paste override for any project, and
 GitHub allows 60 API requests an hour (each check uses about 9). To raise that,
 copy `.env.example` to `.env.local` and add a `GITHUB_TOKEN`.
 
+## Private /dev tools
+
+`/dev/*` is guarded by `src/proxy.ts` and `src/lib/devAccess.ts`:
+
+| `DEV_TOOLS_PASSWORD` | `npm run dev` | deployed site |
+| --- | --- | --- |
+| not set | open | 404 (doesn't exist) |
+| set | password prompt | password prompt |
+
+The prompt is the browser's built-in login (HTTP Basic auth). Username is
+`cooptr` unless `DEV_TOOLS_USER` is set. Use a long random password
+(`openssl rand -base64 24`), and only over HTTPS (Vercel provides it).
+The force-check action checks the password itself as well, since server
+actions can be called from any URL. On a host, set these as environment
+variables in its dashboard; locally, put them in `.env.local`.
+
 ## Commands
 
 ```bash

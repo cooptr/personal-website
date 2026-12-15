@@ -10,7 +10,7 @@ export default function ProjectsPage() {
       <PageTitle sub={`${projects.length} entries`}>projects</PageTitle>
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {projects.map((p) => (
-          <li key={p.name} id={p.name} className="scroll-mt-4 border border-rule target:outline-2 target:outline-offset-2 target:outline-olive-dark target:outline-dotted">
+          <li key={p.name} id={p.name} className="scroll-mt-4 border border-rule">
             <div className="flex items-baseline justify-between gap-4 border-b border-rule bg-cream-light px-3 py-1">
               <h2 className="m-0 text-base font-bold">
                 {p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}

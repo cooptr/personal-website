@@ -11,7 +11,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { github } from "../src/content/site";
-import { AI_MODEL, PROMPT_VERSION, describeRepo } from "../src/lib/describe";
+import { AI_MODEL, FALLBACK_MODEL, PROMPT_VERSION, describeRepo } from "../src/lib/describe";
 import type { AiDescriptionFile } from "../src/lib/aiDescriptions";
 
 const FILE = path.join(process.cwd(), "src/content/ai-descriptions.json");
@@ -67,7 +67,7 @@ async function main() {
     }
     // Naming repos on the command line rewrites just those.
     const wanted = only.length === 0 || only.includes(repo.name);
-    const upToDate = old && old.treeSha === tree.sha && old.promptVersion === PROMPT_VERSION && old.model === AI_MODEL;
+    const upToDate = old && old.treeSha === tree.sha && old.promptVersion === PROMPT_VERSION && [AI_MODEL, FALLBACK_MODEL].includes(old.model);
     if (!wanted || (upToDate && !force && only.length === 0)) {
       if (wanted) console.log(`- ${repo.name}: unchanged`);
       if (old) next[repo.name] = old;
@@ -98,7 +98,10 @@ async function main() {
       console.log(`✓ ${repo.name}: ${value.summary}`);
     } catch (e) {
       failures++;
-      console.log(`✗ ${repo.name}: ${e instanceof Error ? e.message : e}`);
+      const msg = e instanceof Error ? e.message : String(e);
+      console.log(`✗ ${repo.name}: ${msg}`);
+      // Shows as a yellow warning on the run's page in GitHub Actions.
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${repo.name} not described::${msg}`);
       if (old) next[repo.name] = old; // keep the last good one
     }
   }

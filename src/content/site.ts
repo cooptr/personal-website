@@ -78,14 +78,7 @@ export const github = {
 };
 
 /** Projects that aren't public repos (or don't live on GitHub), listed after the rest. */
-export const extraProjects: Project[] = [
-  {
-    name: "personal-website",
-    year: "2026",
-    summary: "This site. Next.js and Tailwind, with every design value in a single tokens.css file.",
-    tags: ["next.js", "tailwind"],
-  },
-];
+export const extraProjects: Project[] = [];
 
 /** Shown only if GitHub can't be reached. */
 export const fallbackProjects: Project[] = [

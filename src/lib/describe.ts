@@ -145,35 +145,60 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-/** Calls Gemini once. Throws with a readable message on failure. */
-export async function describeRepo(repo: RepoInput): Promise<AiDescription> {
-  try {
-    const { prompt, sent } = await buildPrompt(repo);
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const res = await ai.models.generateContent({
-      model: AI_MODEL,
-      contents: prompt,
-      config: {
-        systemInstruction: SYSTEM,
-        responseMimeType: "application/json",
-        responseJsonSchema: SCHEMA,
-      },
-    });
-    const text = res.text;
-    if (!text) throw new Error(`Empty answer (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
-    const parsed = JSON.parse(text) as { summary: string; tags: string[] };
-    return {
-      summary: parsed.summary.trim(),
-      tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
-      model: AI_MODEL,
-      generatedAt: new Date().toISOString(),
-      filesSent: sent,
-    };
-  } catch (e) {
-    if (e instanceof ApiError) {
-      if (e.status === 429) throw new Error("Gemini free-tier limit reached; will retry next run.");
-      throw new Error(`Gemini API error ${e.status}: ${e.message}`);
-    }
-    throw e;
+/** Tried when the main model is overloaded or rate-limited. */
+export const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+
+/** Overloaded (503), rate-limited (429) and server errors are worth retrying. */
+const retryable = (e: unknown) => e instanceof ApiError && (e.status === 429 || e.status >= 500);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function readable(e: unknown) {
+  if (e instanceof ApiError) {
+    if (e.status === 429) return "Gemini free-tier limit reached";
+    if (e.status === 503) return "Gemini is overloaded (503)";
+    return `Gemini API error ${e.status}: ${e.message}`;
   }
+  return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * Asks Gemini for a description. Free-tier models are often briefly
+ * overloaded, so each model gets a few tries with growing waits, then the
+ * lighter fallback model gets the same. Throws if all of them fail.
+ */
+export async function describeRepo(repo: RepoInput): Promise<AiDescription> {
+  const { prompt, sent } = await buildPrompt(repo);
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const errors: string[] = [];
+
+  for (const model of [...new Set([AI_MODEL, FALLBACK_MODEL])]) {
+    for (const wait of [0, 15_000, 45_000]) {
+      if (wait) await sleep(wait);
+      try {
+        const res = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            systemInstruction: SYSTEM,
+            responseMimeType: "application/json",
+            responseJsonSchema: SCHEMA,
+          },
+        });
+        const text = res.text;
+        if (!text) throw new Error(`Empty answer (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
+        const parsed = JSON.parse(text) as { summary: string; tags: string[] };
+        return {
+          summary: parsed.summary.trim(),
+          tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
+          model,
+          generatedAt: new Date().toISOString(),
+          filesSent: sent,
+        };
+      } catch (e) {
+        errors.push(`${model}: ${readable(e)}`);
+        if (!retryable(e)) break; // e.g. a bad answer: try the next model instead
+      }
+    }
+  }
+  throw new Error(errors.join("; "));
 }

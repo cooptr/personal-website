@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { extraProjects, fallbackProjects, github, type Project } from "@/content/site";
+import { describeRepo, type AiResult } from "./describe";
 
 /*
  * Builds the project list from GitHub.
@@ -50,6 +51,10 @@ export type RepoReport = {
   tagsOverridden: boolean;
   filesInRepo: number;
   filesRead: string[];
+  /** Claude's version for the projects page, before overrides. */
+  ai: AiResult;
+  /** What the projects page shows, after overrides. */
+  page: { summary: string; summarySource: string; tags: string[]; tagsSource: string };
 };
 
 export type GithubResult = {
@@ -254,6 +259,8 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
     tagsOverridden: false,
     filesInRepo: 0,
     filesRead: [],
+    ai: { status: "off" },
+    page: { summary: "", summarySource: "none", tags: [], tagsSource: "none" },
   };
 
   if (github.hide.includes(repo.name)) return { ...report, included: false, reason: "listed in github.hide" };
@@ -261,16 +268,18 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
 
   const [languages, tree] = await Promise.all([
     api<Record<string, number>>(`/repos/${github.user}/${repo.name}/languages`, rate),
-    api<{ tree: TreeEntry[] }>(`/repos/${github.user}/${repo.name}/git/trees/${repo.default_branch}?recursive=1`, rate).catch(
-      () => ({ tree: [] as TreeEntry[] }),
-    ),
+    api<{ sha?: string; tree: TreeEntry[] }>(
+      `/repos/${github.user}/${repo.name}/git/trees/${repo.default_branch}?recursive=1`,
+      rate,
+    ).catch(() => ({ sha: undefined, tree: [] as TreeEntry[] })),
   ]);
   const files = tree.tree.filter((e) => e.type === "blob" && !ignored(e.path)).map((e) => e.path);
   report.filesInRepo = files.length;
 
   // summary: override → GitHub "About" → README
   const readmePath = files.find((f) => /^readme(\.(md|markdown|txt|rst))?$/i.test(f));
-  const fromReadme = readmePath ? readmeSummary((await raw(repo, readmePath)) ?? "") : null;
+  const readmeText = readmePath ? await raw(repo, readmePath) : null;
+  const fromReadme = readmeText ? readmeSummary(readmeText) : null;
   if (readmePath) {
     report.filesRead.push(readmePath);
     report.readmeUrl = `${repo.html_url}/blob/${repo.default_branch}/${readmePath}`;
@@ -307,6 +316,31 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
     report.tags = detected.filter((t) => !removed.has(t.tag));
     report.tagsOverridden = removed.size > 0;
   }
+
+  // projects page: override → Claude → the GitHub version above
+  report.ai = tree.sha
+    ? await describeRepo(
+        {
+          name: repo.name,
+          about: repo.description,
+          topics: repo.topics ?? [],
+          created: repo.created_at,
+          languages,
+          files,
+          readme: readmePath && readmeText ? { path: readmePath, text: readmeText } : null,
+          read: (p) => raw(repo, p),
+        },
+        tree.sha,
+      )
+    : { status: "error", error: "Couldn't read the repo's files." };
+  const ai = "value" in report.ai ? report.ai.value : null;
+  const removed = new Set(edit.removeTags ?? []);
+  report.page = {
+    summary: edit.summary ?? ai?.summary ?? report.summary,
+    summarySource: edit.summary ? "override" : ai ? "claude" : report.summarySource,
+    tags: edit.tags ?? (ai ? ai.tags.filter((t) => !removed.has(t)) : report.tags.map((t) => t.tag)),
+    tagsSource: edit.tags ? "override" : ai ? (removed.size ? "claude, minus removeTags" : "claude") : "detected",
+  };
   return report;
 }
 
@@ -334,6 +368,7 @@ export async function getGithubProjects(): Promise<GithubResult> {
         summary: r.summary,
         tags: r.tags.slice(0, MAX_TAGS).map((t) => t.tag),
         href: r.url,
+        detail: { summary: r.page.summary, tags: r.page.tags.slice(0, MAX_TAGS) },
       }));
     cacheLife("hours");
     return { ok: true, checkedAt, rateLimit: rate.value, projects: [...projects, ...extraProjects], reports };

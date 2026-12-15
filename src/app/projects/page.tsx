@@ -20,8 +20,8 @@ export default async function ProjectsPage() {
               <span className="text-sm text-ink-muted">{p.year}</span>
             </div>
             <div className="px-3 py-2">
-              <p className="m-0">{p.summary}</p>
-              <p className="m-0 mt-1 text-xs text-ink-muted">[{p.tags.join("] [")}]</p>
+              <p className="m-0">{p.detail?.summary ?? p.summary}</p>
+              <p className="m-0 mt-1 text-xs text-ink-muted">[{(p.detail?.tags ?? p.tags).join("] [")}]</p>
             </div>
           </li>
         ))}

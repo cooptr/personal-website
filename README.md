@@ -29,7 +29,19 @@ The projects list is built from the public repos of `github.user`
   libraries/tools found in its files (package.json, manifest.json,
   CMakeLists.txt, Python imports, Dockerfile, ...). Up to 6 per project.
 
-No AI is involved: descriptions are your own text from GitHub.
+### Claude-written descriptions (projects page only)
+
+With `ANTHROPIC_API_KEY` in `.env.local`, the projects page uses a description
+and tags written by Claude (`src/lib/describe.ts`) from each repo's README,
+language mix, file tree, manifest files and a sample of its source files. The
+about page keeps the plain GitHub text.
+
+- Claude is only called for a repo when its files change (keyed by the repo's
+  file-tree hash), so an hourly check with no new pushes costs nothing.
+- Results are saved in `.data/ai-descriptions.json` (gitignored). Delete it,
+  or one entry, to force a rewrite; bump `PROMPT_VERSION` after editing the prompt.
+- Without a key, or if a call fails, the GitHub text is used instead.
+- Overrides in `github.overrides` still win on both pages.
 
 ### Fixing something that looks off
 

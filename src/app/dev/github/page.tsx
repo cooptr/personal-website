@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { checkDevAccess } from "@/lib/devAccess";
 import { PageTitle } from "@/components/PageTitle";
 import { getGithubProjects } from "@/lib/github";
+import { AI_MODEL } from "@/lib/describe";
 import { github } from "@/content/site";
 import { forceGithubCheck } from "./actions";
 import { CopyButton } from "./CopyButton";
@@ -14,8 +15,21 @@ export const metadata: Metadata = { title: "dev · github", robots: { index: fal
 
 /** The text to paste into github.overrides in src/content/site.ts. */
 function overrideSnippet(r: RepoReport) {
-  const tags = r.tags.slice(0, 6).map((t) => JSON.stringify(t.tag)).join(", ");
-  return `${JSON.stringify(r.name)}: {\n  summary: ${JSON.stringify(r.summary)},\n  tags: [${tags}],\n},`;
+  const tags = r.page.tags.slice(0, 6).map((t) => JSON.stringify(t)).join(", ");
+  return `${JSON.stringify(r.name)}: {\n  summary: ${JSON.stringify(r.page.summary)},\n  tags: [${tags}],\n},`;
+}
+
+function aiStatus(r: RepoReport) {
+  switch (r.ai.status) {
+    case "fresh":
+      return `written just now by ${r.ai.value.model}`;
+    case "saved":
+      return `saved from ${time(r.ai.value.generatedAt)} — repo unchanged since${r.ai.error ? ` (latest attempt failed: ${r.ai.error})` : ""}`;
+    case "off":
+      return "off — set ANTHROPIC_API_KEY in .env.local";
+    case "error":
+      return `failed: ${r.ai.error}`;
+  }
 }
 
 const time = (iso: string) => iso.replace("T", " ").slice(0, 19) + " UTC";
@@ -71,6 +85,12 @@ async function DevGithub() {
                 : "unknown",
             ],
             ["auth", process.env.GITHUB_TOKEN ? "GITHUB_TOKEN set" : "anonymous (60 requests/hour)"],
+            [
+              "claude",
+              process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
+                ? `on — ${AI_MODEL}, only called for repos whose files changed`
+                : "off — set ANTHROPIC_API_KEY in .env.local",
+            ],
             ["projects shown", String(data.projects.length)],
           ].map(([k, v]) => (
             <tr key={k} className="border-b border-rule last:border-b-0 even:bg-cream-light">
@@ -106,7 +126,25 @@ async function DevGithub() {
                 <dd className="m-0">
                   {r.year} <span className="text-ink-muted">({r.yearSource})</span>
                 </dd>
-                <dt className="text-ink-muted">summary</dt>
+                <dt className="text-ink-muted">projects page</dt>
+                <dd className="m-0">
+                  {r.page.summary || <em>none</em>} <span className="text-ink-muted">({r.page.summarySource})</span>
+                  <span className="block">
+                    {r.page.tags.slice(0, 6).map((t) => `[${t}]`).join(" ")}{" "}
+                    <span className="text-ink-muted">({r.page.tagsSource})</span>
+                  </span>
+                  {r.page.summarySource === "override" && "value" in r.ai && (
+                    <span className="mt-1 block text-xs text-ink-muted">claude says: {r.ai.value.summary}</span>
+                  )}
+                  <span className="mt-1 block text-xs text-ink-muted">claude: {aiStatus(r)}</span>
+                  {"value" in r.ai && (
+                    <details className="text-xs text-ink-muted">
+                      <summary className="cursor-pointer">files sent to claude ({r.ai.value.filesSent.length})</summary>
+                      {r.ai.value.filesSent.join(", ")}
+                    </details>
+                  )}
+                </dd>
+                <dt className="text-ink-muted">about page</dt>
                 <dd className="m-0">
                   {r.summary || <em>none</em>} <span className="text-ink-muted">({r.summarySource})</span>
                   {r.summarySource === "override" && (
@@ -115,7 +153,7 @@ async function DevGithub() {
                     </span>
                   )}
                 </dd>
-                <dt className="text-ink-muted">tags</dt>
+                <dt className="text-ink-muted">about tags</dt>
                 <dd className="m-0">
                   {r.tags.map((t, i) => (
                     <span key={t.tag} className={i >= 6 ? "text-ink-muted line-through" : ""} title={t.from}>
@@ -138,7 +176,7 @@ async function DevGithub() {
                     )}
                   </span>
                   <span className="block">
-                    or by hand: paste into <code>github.overrides</code> in src/content/site.ts and edit
+                    or by hand: paste into <code>github.overrides</code> in src/content/site.ts and edit (wins on both pages)
                   </span>
                   <span className="mt-1 flex items-start gap-2">
                     <pre className="m-0 min-w-0 flex-1 border border-rule bg-cream-light p-2 text-xs break-words whitespace-pre-wrap">{overrideSnippet(r)}</pre>

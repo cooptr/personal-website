@@ -12,7 +12,7 @@ export default async function ProjectsPage() {
       <PageTitle sub={`${projects.length} entries`}>projects</PageTitle>
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {projects.map((p) => (
-          <li key={p.name} id={p.name} className="scroll-mt-4 border border-rule">
+          <li key={p.name} id={p.name} data-project={p.name} className="scroll-mt-4 border border-rule">
             <div className="flex items-baseline justify-between gap-4 border-b border-rule bg-cream-light px-3 py-1">
               <h2 className="m-0 text-base font-bold">
                 {p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}
@@ -20,8 +20,10 @@ export default async function ProjectsPage() {
               <span className="text-sm text-ink-muted">{p.year}</span>
             </div>
             <div className="px-3 py-2">
-              <p className="m-0">{p.detail?.summary ?? p.summary}</p>
-              <p className="m-0 mt-1 text-xs text-ink-muted">[{(p.detail?.tags ?? p.tags).join("] [")}]</p>
+              <p className="m-0" data-summary>{p.detail?.summary ?? p.summary}</p>
+              <p className="m-0 mt-1 text-xs text-ink-muted" data-tags={(p.detail?.tags ?? p.tags).join(",")}>
+                [{(p.detail?.tags ?? p.tags).join("] [")}]
+              </p>
             </div>
           </li>
         ))}

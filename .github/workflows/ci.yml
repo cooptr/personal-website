@@ -1,0 +1,39 @@
+# Runs on every push and pull request: typecheck, lint, build, then starts
+# the built site and checks every page with scripts/smoke-test.ts.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Lets the build read GitHub without hitting the anonymous rate limit.
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Start the built site
+        run: |
+          npm run start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && exit 0; sleep 1; done
+          cat server.log; exit 1
+      - name: Check pages
+        run: npx tsx scripts/smoke-test.ts http://localhost:3000
+      - name: Server log (on failure)
+        if: failure()
+        run: cat server.log || true

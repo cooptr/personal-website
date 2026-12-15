@@ -99,3 +99,13 @@ npm run dev     # http://localhost:3000
 npm run build
 npm run lint
 ```
+
+## Checks
+
+- **Every push and pull request** runs `.github/workflows/ci.yml`: typecheck,
+  lint, production build, then `scripts/smoke-test.ts` against the built site
+  (pages load, one card per project, summaries and tags present, about cards
+  match `about.featured`, unknown pages 404, `/dev` closed, descriptions file valid).
+- Run the checks yourself: `npx tsx scripts/smoke-test.ts` (dev server) or
+  `npx tsx scripts/smoke-test.ts https://cooperlew.vercel.app` (live site).
+

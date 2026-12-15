@@ -22,7 +22,7 @@ export default async function AboutPage() {
       <h2 className="section-heading">projects</h2>
       <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
         {featured.map((p) => (
-          <li key={p.name} className="flex">
+          <li key={p.name} className="flex" data-featured={p.name}>
             <a
               href={p.href ?? `/projects#${p.name}`}
               className="group flex w-full flex-col border border-rule bg-cream text-ink no-underline hover:bg-cream-light hover:text-ink"

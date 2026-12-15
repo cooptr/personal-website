@@ -41,8 +41,13 @@ export type RepoReport = {
   year: string;
   yearSource: "created" | "override";
   summary: string;
-  summarySource: "github about" | "readme" | "fallback" | "none";
+  summarySource: "override" | "github about" | "readme" | "none";
+  /** What GitHub alone would give, shown when an override replaces it. */
+  githubSummary: string;
+  githubSummarySource: "github about" | "readme" | "none";
+  readmeUrl?: string;
   tags: { tag: string; from: string }[];
+  tagsOverridden: boolean;
   filesInRepo: number;
   filesRead: string[];
 };
@@ -231,7 +236,8 @@ async function detectTags(repo: Repo, files: string[], filesRead: string[]) {
 }
 
 async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }): Promise<RepoReport> {
-  const overrideYear = github.yearOverrides[repo.name];
+  const edit = github.overrides[repo.name] ?? {};
+  const overrideYear = edit.year;
   const report: RepoReport = {
     name: repo.name,
     url: repo.html_url,
@@ -242,7 +248,10 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
     yearSource: overrideYear ? "override" : "created",
     summary: "",
     summarySource: "none",
+    githubSummary: "",
+    githubSummarySource: "none",
     tags: [],
+    tagsOverridden: false,
     filesInRepo: 0,
     filesRead: [],
   };
@@ -259,19 +268,26 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
   const files = tree.tree.filter((e) => e.type === "blob" && !ignored(e.path)).map((e) => e.path);
   report.filesInRepo = files.length;
 
-  // summary: GitHub "About" → README → fallback
+  // summary: override → GitHub "About" → README
   const readmePath = files.find((f) => /^readme(\.(md|markdown|txt|rst))?$/i.test(f));
   const fromReadme = readmePath ? readmeSummary((await raw(repo, readmePath)) ?? "") : null;
-  if (readmePath) report.filesRead.push(readmePath);
+  if (readmePath) {
+    report.filesRead.push(readmePath);
+    report.readmeUrl = `${repo.html_url}/blob/${repo.default_branch}/${readmePath}`;
+  }
   if (repo.description?.trim()) {
-    report.summary = repo.description.trim();
-    report.summarySource = "github about";
+    report.githubSummary = repo.description.trim();
+    report.githubSummarySource = "github about";
   } else if (fromReadme) {
-    report.summary = fromReadme;
-    report.summarySource = "readme";
-  } else if (github.fallbackSummaries[repo.name]) {
-    report.summary = github.fallbackSummaries[repo.name];
-    report.summarySource = "fallback";
+    report.githubSummary = fromReadme;
+    report.githubSummarySource = "readme";
+  }
+  if (edit.summary) {
+    report.summary = edit.summary;
+    report.summarySource = "override";
+  } else {
+    report.summary = report.githubSummary;
+    report.summarySource = report.githubSummarySource;
   }
 
   // tags: topics → main languages (≥10% of code) → detected from files
@@ -282,7 +298,15 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
   }
   tags.push(...(await detectTags(repo, files, report.filesRead)));
   const seen = new Set<string>();
-  report.tags = tags.filter((t) => !seen.has(t.tag) && seen.add(t.tag));
+  const detected = tags.filter((t) => !seen.has(t.tag) && seen.add(t.tag));
+  if (edit.tags) {
+    report.tags = edit.tags.map((tag) => ({ tag, from: "override" }));
+    report.tagsOverridden = true;
+  } else {
+    const removed = new Set(edit.removeTags ?? []);
+    report.tags = detected.filter((t) => !removed.has(t.tag));
+    report.tagsOverridden = removed.size > 0;
+  }
   return report;
 }
 

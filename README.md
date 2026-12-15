@@ -9,7 +9,7 @@ The look is minimal "old web": olive and cream, monospace type, square boxes.
 | --- | --- |
 | Colors, fonts, sizes, spacing | `src/styles/tokens.css` (the single source of truth) |
 | Name, links, about text | `src/content/site.ts` |
-| Which GitHub repos show, order, year overrides | `github` settings in `src/content/site.ts` |
+| Which GitHub repos show, their order, hand edits | `github` settings in `src/content/site.ts` |
 | Page layout (header, sidebar, footer) | `src/app/layout.tsx`, `src/components/` |
 
 `src/app/globals.css` maps the tokens into Tailwind, so `bg-olive`, `text-ink`,
@@ -22,15 +22,37 @@ Token names are deliberately not Tailwind namespaces (`--olive`, not
 The projects list is built from the public repos of `github.user`
 (`src/lib/github.ts`) and cached for an hour:
 
-- **year**: when the repo was created (`github.yearOverrides` to change one)
-- **summary**: the repo's GitHub "About" text, else the README's first
-  paragraph, else `github.fallbackSummaries`
+- **year**: when the repo was created
+- **summary**: the repo's GitHub "About" text, else the README's first paragraph
 - **tags**: repo topics, languages making up at least 10% of the code, and
   libraries/tools found in its files (package.json, manifest.json,
   CMakeLists.txt, Python imports, Dockerfile, ...). Up to 6 per project.
 
+No AI is involved: descriptions are your own text from GitHub.
+
+### Fixing something that looks off
+
+1. **Best:** fix it on GitHub (the repo's About text, README or topics). The
+   site picks it up at the next check.
+2. **Or by hand:** add an entry to `github.overrides` in `src/content/site.ts`.
+   Anything set there wins over GitHub:
+
+   ```ts
+   overrides: {
+     "LidarViewer": {
+       summary: "My own description.",   // replaces the description
+       tags: ["c++", "opengl"],          // replaces all tags
+       removeTags: ["glfw"],             // or: drop just these tags
+       year: "2025",                     // replaces the year
+     },
+   },
+   ```
+
+   Delete the entry to go back to what GitHub says.
+
 In development, open **/dev/github** (linked in the sidebar) to see where each
-summary and tag came from and to **force a fresh check**. Without a token,
+summary and tag came from, get a ready-to-paste override for any project, and
+**force a fresh check**. Without a token,
 GitHub allows 60 API requests an hour (each check uses about 9). To raise that,
 copy `.env.example` to `.env.local` and add a `GITHUB_TOKEN`.
 

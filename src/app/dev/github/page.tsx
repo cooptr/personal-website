@@ -4,8 +4,16 @@ import { PageTitle } from "@/components/PageTitle";
 import { getGithubProjects } from "@/lib/github";
 import { github } from "@/content/site";
 import { forceGithubCheck } from "./actions";
+import { CopyButton } from "./CopyButton";
+import type { RepoReport } from "@/lib/github";
 
 export const metadata: Metadata = { title: "dev · github", robots: { index: false } };
+
+/** The text to paste into github.overrides in src/content/site.ts. */
+function overrideSnippet(r: RepoReport) {
+  const tags = r.tags.slice(0, 6).map((t) => JSON.stringify(t.tag)).join(", ");
+  return `${JSON.stringify(r.name)}: {\n  summary: ${JSON.stringify(r.summary)},\n  tags: [${tags}],\n},`;
+}
 
 const time = (iso: string) => iso.replace("T", " ").slice(0, 19) + " UTC";
 
@@ -69,7 +77,7 @@ export default async function DevGithubPage() {
               </span>
             </div>
             {r.included && (
-              <dl className="m-0 grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 px-3 py-2 text-sm">
+              <dl className="m-0 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 px-3 py-2 text-sm">
                 <dt className="text-ink-muted">year</dt>
                 <dd className="m-0">
                   {r.year} <span className="text-ink-muted">({r.yearSource})</span>
@@ -77,6 +85,11 @@ export default async function DevGithubPage() {
                 <dt className="text-ink-muted">summary</dt>
                 <dd className="m-0">
                   {r.summary || <em>none</em>} <span className="text-ink-muted">({r.summarySource})</span>
+                  {r.summarySource === "override" && (
+                    <span className="mt-1 block text-xs text-ink-muted">
+                      github says ({r.githubSummarySource}): {r.githubSummary || "nothing yet"}
+                    </span>
+                  )}
                 </dd>
                 <dt className="text-ink-muted">tags</dt>
                 <dd className="m-0">
@@ -85,7 +98,28 @@ export default async function DevGithubPage() {
                       [{t.tag}]{" "}
                     </span>
                   ))}
+                  {r.tagsOverridden && <span className="text-ink-muted">(override)</span>}
                   <span className="block text-xs text-ink-muted">hover a tag to see where it came from; struck-through tags are past the 6-tag limit</span>
+                </dd>
+                <dt className="text-ink-muted">fix it</dt>
+                <dd className="m-0 text-sm">
+                  <span className="block">
+                    on github: <a href={r.url}>edit About</a> (gear icon next to “About”)
+                    {r.readmeUrl ? (
+                      <>
+                        {" "}· <a href={r.readmeUrl}>README</a>
+                      </>
+                    ) : (
+                      " · no README yet"
+                    )}
+                  </span>
+                  <span className="block">
+                    or by hand: paste into <code>github.overrides</code> in src/content/site.ts and edit
+                  </span>
+                  <span className="mt-1 flex items-start gap-2">
+                    <pre className="m-0 min-w-0 flex-1 border border-rule bg-cream-light p-2 text-xs break-words whitespace-pre-wrap">{overrideSnippet(r)}</pre>
+                    <CopyButton text={overrideSnippet(r)} />
+                  </span>
                 </dd>
                 <dt className="text-ink-muted">files</dt>
                 <dd className="m-0">

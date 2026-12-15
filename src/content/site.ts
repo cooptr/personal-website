@@ -34,12 +34,23 @@ export type Project = {
  * Projects come from GitHub automatically (see src/lib/github.ts).
  * For each public repo of `user`:
  *   year     → when the repo was created
- *   summary  → the repo's "About" text, else the README's first paragraph,
- *              else `fallbackSummaries` below
+ *   summary  → the repo's "About" text, else the README's first paragraph
  *   tags     → repo topics, main languages, and libraries/tools detected
  *              from its files (package.json, CMakeLists.txt, imports, ...)
- * Results are cached for an hour. In dev, /dev/github forces a fresh check.
+ * Results are cached for an hour. In dev, /dev/github forces a fresh check
+ * and gives a ready-to-paste override for each project.
  */
+export type ProjectOverride = {
+  /** Replaces the description from GitHub. */
+  summary?: string;
+  /** Replaces the whole tag list. */
+  tags?: string[];
+  /** Tags to drop from the detected list (ignored if `tags` is set). */
+  removeTags?: string[];
+  /** Replaces the year (normally when the repo was created). */
+  year?: string;
+};
+
 export const github = {
   user: "cooptr",
   /** Repos to leave off the site. */
@@ -47,13 +58,17 @@ export const github = {
   /** Shown first, in this order. Everything else follows, newest first. */
   pinned: ["LidarViewer", "ProductMatch", "movie-night"],
   includeForks: false,
-  /** Use when the real start date differs from the repo's creation date. */
-  yearOverrides: {} as Record<string, string>,
-  /** Used only when a repo has no GitHub description and no README. */
-  fallbackSummaries: {
-    "movie-night":
-      "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
-  } as Record<string, string>,
+  /**
+   * Hand edits, keyed by repo name. Anything set here wins over GitHub.
+   * Delete an entry to go back to what GitHub says.
+   */
+  overrides: {
+    // movie-night has no About text or README yet, so its description lives here.
+    "movie-night": {
+      summary:
+        "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
+    },
+  } as Record<string, ProjectOverride>,
 };
 
 /** Projects that aren't public repos (or don't live on GitHub), listed after the rest. */

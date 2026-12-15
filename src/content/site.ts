@@ -114,10 +114,4 @@ export const about = {
     "Hi — I'm Cooper Lew. Write a few sentences here about who you are, what you do, and what you're interested in.",
     "Add a second paragraph about how you got here, or what you're working toward. Keep it plain and personal.",
   ],
-  facts: [
-    { label: "based in", value: "irvine, california" },
-    { label: "currently", value: "studying / working on ..." },
-    { label: "interests", value: "web, design, books" },
-    { label: "tools", value: "linux, vim, firefox" },
-  ],
 };

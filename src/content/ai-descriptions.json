@@ -1,4 +1,40 @@
 {
+  "LidarViewer": {
+    "summary": "A 3D point cloud viewer for uncompressed LAS and ASCII PLY files with orbit camera controls. It parses binary LAS headers and transforms coordinates in double precision to eliminate floating-point jitter before uploading interleaved vertex attributes to OpenGL for shader-based recoloring.",
+    "tags": [
+      "c++",
+      "opengl",
+      "glfw",
+      "imgui",
+      "glm",
+      "cmake"
+    ],
+    "model": "gemini-3.8-flash",
+    "generatedAt": "2026-12-15T09:06:35.435Z",
+    "filesSent": [
+      "README.md",
+      "CMakeLists.txt",
+      "src/main.cpp",
+      "src/app_state.hpp",
+      "src/file_browser.cpp",
+      "src/file_browser.hpp",
+      "src/las_loader.cpp",
+      "src/las_loader.hpp",
+      "src/ply_loader.cpp",
+      "src/ply_loader.hpp",
+      "src/point_cloud.cpp",
+      "src/point_cloud.hpp",
+      "src/renderer.cpp",
+      "src/renderer.hpp",
+      "src/shader.cpp",
+      "src/shader.hpp",
+      "src/shaders.hpp",
+      "src/window.cpp",
+      "src/window.hpp"
+    ],
+    "treeSha": "3c64fbf88afdb979519db3372e8475cb5e2d19c4",
+    "promptVersion": 1
+  },
   "movie-night": {
     "summary": "A web scraper for extracting movie titles from Letterboxd watchlists. It determines total page counts from watchlist metadata and fetches paginated HTML asynchronously using aiohttp with concurrency semaphores and randomized delays before parsing DOM nodes with BeautifulSoup.",
     "tags": [
@@ -15,6 +51,84 @@
       "scrape.py"
     ],
     "treeSha": "209c773ec737ce724651399beee77c20958959c8",
+    "promptVersion": 1
+  },
+  "personal-website": {
+    "summary": "A personal portfolio site built with Next.js and Tailwind CSS featuring an old-web aesthetic. It pulls public repositories via the GitHub API and uses a scheduled GitHub Action with the Gemini API to generate and commit project summaries into version control.",
+    "tags": [
+      "next.js",
+      "typescript",
+      "react",
+      "tailwind",
+      "gemini",
+      "github api"
+    ],
+    "model": "gemini-3.8-flash",
+    "generatedAt": "2026-12-15T09:13:57.784Z",
+    "filesSent": [
+      "README.md",
+      "package.json",
+      "eslint.config.mjs",
+      "next.config.ts",
+      "src/proxy.ts",
+      "src/app/layout.tsx",
+      "src/app/not-found.tsx",
+      "src/app/page.tsx",
+      "src/components/Nav.tsx",
+      "src/components/PageTitle.tsx",
+      "src/components/Sidebar.tsx",
+      "src/content/site.ts",
+      "src/lib/aiDescriptions.ts",
+      "src/lib/describe.ts",
+      "src/lib/devAccess.ts",
+      "src/lib/github.ts",
+      "src/app/projects/page.tsx",
+      "src/app/dev/github/actions.ts",
+      "src/app/dev/github/CopyButton.tsx",
+      "src/app/dev/github/page.tsx"
+    ],
+    "treeSha": "0988175bcc5d244e773b8c15f30667149a7f1897",
+    "promptVersion": 1
+  },
+  "ProductMatch": {
+    "summary": "Chrome extension and Hono API server for auditing online products against personalized rule profiles. It parses JSON-LD metadata and raw INCI ingredient lists from web pages, evaluating them deterministically against extracted target traits and cached domain rules.",
+    "tags": [
+      "typescript",
+      "chrome extension",
+      "hono",
+      "vite",
+      "vitest",
+      "nodejs"
+    ],
+    "model": "gemini-3.8-flash",
+    "generatedAt": "2026-12-15T09:18:21.231Z",
+    "filesSent": [
+      "README.md",
+      "extension/package.json",
+      "extension/public/manifest.json",
+      "package.json",
+      "server/package.json",
+      "shared/package.json",
+      "server/src/index.ts",
+      "extension/src/sidepanel/main.ts",
+      "extension/vite.config.ts",
+      "extension/vitest.config.ts",
+      "shared/types.ts",
+      "extension/src/background/service-worker.ts",
+      "extension/src/content/extractor.ts",
+      "extension/src/sidepanel/api.ts",
+      "extension/src/storage/local-store.ts",
+      "server/src/cache/store.ts",
+      "server/src/routes/audit.ts",
+      "server/src/routes/check-status.ts",
+      "server/src/routes/recommend.ts",
+      "server/src/routes/rules.ts",
+      "server/src/services/axioms-client.ts",
+      "server/src/services/inci-parser.ts",
+      "server/src/services/llm.ts",
+      "server/src/services/web-search.ts"
+    ],
+    "treeSha": "889987f1b8087d05ec2e5b68e8957874bd2065f9",
     "promptVersion": 1
   }
 }

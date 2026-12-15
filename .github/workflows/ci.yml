@@ -15,14 +15,15 @@ jobs:
       # Lets the build read GitHub without hitting the anonymous rate limit.
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Typecheck
-        run: npx tsc --noEmit
+        # next typegen writes the route types (PageProps, LayoutProps) that a fresh checkout lacks.
+        run: npx next typegen && npx tsc --noEmit
       - name: Lint
         run: npm run lint
       - name: Build

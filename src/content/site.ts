@@ -28,7 +28,7 @@ export type Project = {
   summary: string;
   tags: string[];
   href?: string;
-  /** Claude's longer description and tags, used on the projects page only. */
+  /** AI-written description and tags, used on the projects page only. */
   detail?: { summary: string; tags: string[] };
 };
 
@@ -39,8 +39,8 @@ export type Project = {
  *   summary  → the repo's "About" text, else the README's first paragraph
  *   tags     → repo topics, main languages, and libraries/tools detected
  *              from its files (package.json, CMakeLists.txt, imports, ...)
- * On the projects page, Claude rewrites the description and tags from the
- * repo's files (src/lib/describe.ts) when ANTHROPIC_API_KEY is set. The about
+ * On the projects page, Gemini (free tier) rewrites the description and tags
+ * from the repo's files (src/lib/describe.ts) when GEMINI_API_KEY is set. The about
  * page keeps the GitHub text above. Overrides below win on both pages.
  * Results are cached for an hour. In dev, /dev/github forces a fresh check
  * and gives a ready-to-paste override for each project.

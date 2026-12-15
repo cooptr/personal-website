@@ -51,7 +51,7 @@ export type RepoReport = {
   tagsOverridden: boolean;
   filesInRepo: number;
   filesRead: string[];
-  /** Claude's version for the projects page, before overrides. */
+  /** Gemini's version for the projects page, before overrides. */
   ai: AiResult;
   /** What the projects page shows, after overrides. */
   page: { summary: string; summarySource: string; tags: string[]; tagsSource: string };
@@ -317,7 +317,7 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
     report.tagsOverridden = removed.size > 0;
   }
 
-  // projects page: override → Claude → the GitHub version above
+  // projects page: override → Gemini → the GitHub version above
   report.ai = tree.sha
     ? await describeRepo(
         {
@@ -328,7 +328,7 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
           languages,
           files,
           readme: readmePath && readmeText ? { path: readmePath, text: readmeText } : null,
-          read: (p) => raw(repo, p),
+          rawBase: `${RAW}/${github.user}/${repo.name}/${repo.default_branch}`,
         },
         tree.sha,
       )
@@ -337,9 +337,9 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
   const removed = new Set(edit.removeTags ?? []);
   report.page = {
     summary: edit.summary ?? ai?.summary ?? report.summary,
-    summarySource: edit.summary ? "override" : ai ? "claude" : report.summarySource,
+    summarySource: edit.summary ? "override" : ai ? "gemini" : report.summarySource,
     tags: edit.tags ?? (ai ? ai.tags.filter((t) => !removed.has(t)) : report.tags.map((t) => t.tag)),
-    tagsSource: edit.tags ? "override" : ai ? (removed.size ? "claude, minus removeTags" : "claude") : "detected",
+    tagsSource: edit.tags ? "override" : ai ? (removed.size ? "gemini, minus removeTags" : "gemini") : "detected",
   };
   return report;
 }

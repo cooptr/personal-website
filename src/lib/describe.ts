@@ -1,22 +1,22 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { ApiError, GoogleGenAI } from "@google/genai";
+import { cacheLife, cacheTag } from "next/cache";
 
 /*
- * Writes the projects-page description and tags for a repo with Claude,
- * from its README, language mix, file list and a sample of its files.
+ * Writes the projects-page description and tags for a repo with Gemini
+ * (free tier), from its README, language mix, file list and a sample of its
+ * files.
  *
- * Results are saved to .data/ai-descriptions.json, keyed by the repo's
- * file-tree hash. Claude is only called again when the repo's files change
- * (any push that changes content), or when PROMPT_VERSION below is bumped.
- * Delete the file (or one entry in it) to force a rewrite.
+ * Results are cached with "use cache: remote", keyed by the repo's file-tree
+ * hash, so Gemini is only called again when the repo's files change (or when
+ * AI_MODEL / PROMPT_VERSION below change). The /dev/github page has a button
+ * to rewrite them all.
  */
 
-export const AI_MODEL = "claude-opus-5-5";
+/** Override with GEMINI_MODEL, e.g. "gemini-3.5-flash-lite" if you hit limits. */
+export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 /** Bump to rewrite every description, e.g. after changing the prompt. */
 const PROMPT_VERSION = 1;
-
-const STORE = path.join(process.cwd(), ".data", "ai-descriptions.json");
+export const AI_TAG = "ai-descriptions";
 
 /* Budgets for what gets sent per repo (characters). */
 const README_MAX = 20_000;
@@ -32,7 +32,8 @@ export type RepoInput = {
   languages: Record<string, number>;
   files: string[];
   readme: { path: string; text: string } | null;
-  read: (path: string) => Promise<string | null>;
+  /** Base URL for raw file contents, e.g. https://raw.githubusercontent.com/user/repo/main */
+  rawBase: string;
 };
 
 export type AiDescription = {
@@ -44,31 +45,11 @@ export type AiDescription = {
 };
 
 export type AiResult =
-  | { status: "fresh" | "saved"; value: AiDescription; error?: string }
+  | { status: "ok"; value: AiDescription }
   | { status: "off" | "error"; error?: string };
 
-type Store = Record<string, AiDescription & { key: string }>;
-
-/* ---- the saved results ------------------------------------------------ */
-
-async function loadStore(): Promise<Store> {
-  try {
-    return JSON.parse(await readFile(STORE, "utf8")) as Store;
-  } catch {
-    return {};
-  }
-}
-
-// Serialize writes: several repos finish at about the same time.
-let writing: Promise<unknown> = Promise.resolve();
-function saveEntry(name: string, entry: AiDescription & { key: string }) {
-  writing = writing.then(async () => {
-    const store = await loadStore();
-    store[name] = entry;
-    await mkdir(path.dirname(STORE), { recursive: true });
-    await writeFile(STORE, JSON.stringify(store, null, 2) + "\n");
-  });
-  return writing;
+export function aiEnabled() {
+  return Boolean(process.env.GEMINI_API_KEY);
 }
 
 /* ---- picking what to send --------------------------------------------- */
@@ -87,6 +68,14 @@ function pickSources(files: string[]): string[] {
 
 const clip = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max)}\n… [cut: ${text.length - max} more characters]`;
+
+async function readRaw(repo: RepoInput, path: string) {
+  const res = await fetch(`${repo.rawBase}/${path.split("/").map(encodeURIComponent).join("/")}`, {
+    cache: "no-store",
+    headers: { "User-Agent": "personal-website" },
+  });
+  return res.ok ? res.text() : null;
+}
 
 async function buildPrompt(repo: RepoInput) {
   const sent: string[] = [];
@@ -115,7 +104,7 @@ async function buildPrompt(repo: RepoInput) {
   }
 
   for (const p of repo.files.filter((f) => MANIFESTS.test(f)).slice(0, 6)) {
-    const text = await repo.read(p);
+    const text = await readRaw(repo, p);
     if (!text) continue;
     sent.push(p);
     parts.push(`<file path="${p}">\n${clip(text, FILE_MAX)}\n</file>`);
@@ -124,7 +113,7 @@ async function buildPrompt(repo: RepoInput) {
   let budget = SOURCE_TOTAL;
   for (const p of pickSources(repo.files)) {
     if (budget <= 0) break;
-    const text = await repo.read(p);
+    const text = await readRaw(repo, p);
     if (!text) continue;
     const chunk = clip(text, Math.min(FILE_MAX, budget));
     budget -= chunk.length;
@@ -161,55 +150,60 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-export function aiEnabled() {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-}
+type Generated = { ok: true; value: AiDescription } | { ok: false; error: string };
 
 /**
- * Returns Claude's description for a repo. Uses the saved one when the repo's
- * files haven't changed since it was written, so most checks make no call.
+ * Cached in the shared remote cache. The arguments are the cache key, so a
+ * new tree hash (any change to the repo's files) means a new call.
  */
-export async function describeRepo(repo: RepoInput, treeSha: string): Promise<AiResult> {
-  const key = `${treeSha}:v${PROMPT_VERSION}`;
-  const saved = (await loadStore())[repo.name];
-  if (saved?.key === key) return { status: "saved", value: saved };
-  if (!aiEnabled()) return { status: "off" };
+async function generate(repo: RepoInput, treeSha: string, model: string, promptVersion: number): Promise<Generated> {
+  "use cache: remote";
+  cacheTag(AI_TAG);
+  void treeSha;
+  void promptVersion;
 
   try {
     const { prompt, sent } = await buildPrompt(repo);
-    const client = new Anthropic();
-    const res = await client.beta.messages.create({
-      model: AI_MODEL,
-      max_tokens: 16000,
-      // If a safety classifier declines, the API retries on its recommended fallback model.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-      system: SYSTEM,
-      messages: [{ role: "user", content: prompt }],
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        systemInstruction: SYSTEM,
+        responseMimeType: "application/json",
+        responseJsonSchema: SCHEMA,
+      },
     });
-
-    if (res.stop_reason === "refusal") throw new Error("Claude declined to describe this repo.");
-    if (res.stop_reason === "max_tokens") throw new Error("Claude's answer was cut off (max_tokens).");
-    const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    const text = res.text;
+    if (!text) throw new Error(`Empty answer (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
     const parsed = JSON.parse(text) as { summary: string; tags: string[] };
 
-    const value: AiDescription = {
-      summary: parsed.summary.trim(),
-      tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
-      model: res.model,
-      generatedAt: new Date().toISOString(),
-      filesSent: sent,
+    cacheLife("max");
+    return {
+      ok: true,
+      value: {
+        summary: parsed.summary.trim(),
+        tags: [...new Set(parsed.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
+        model,
+        generatedAt: new Date().toISOString(),
+        filesSent: sent,
+      },
     };
-    // A read-only disk (some hosts) just means it gets rewritten next time.
-    await saveEntry(repo.name, { ...value, key }).catch(() => {});
-    return { status: "fresh", value };
   } catch (e) {
+    // Don't keep a failure around: try again within minutes.
+    cacheLife("minutes");
     let error = e instanceof Error ? e.message : String(e);
-    if (e instanceof Anthropic.AuthenticationError) error = "ANTHROPIC_API_KEY was rejected.";
-    else if (e instanceof Anthropic.RateLimitError) error = "Rate limited by the Claude API; will retry next check.";
-    else if (e instanceof Anthropic.APIError) error = `Claude API error ${e.status}: ${e.message}`;
-    // Keep showing the last good description if there is one.
-    return saved ? { status: "saved", value: saved, error } : { status: "error", error };
+    if (e instanceof ApiError) {
+      if (e.status === 429) error = "Gemini free-tier limit reached; will retry on a later check.";
+      else if (e.status === 400 || e.status === 403) error = `Gemini rejected the request (${e.status}): ${e.message}`;
+      else error = `Gemini API error ${e.status}: ${e.message}`;
+    }
+    return { ok: false, error };
   }
+}
+
+export async function describeRepo(repo: RepoInput, treeSha: string): Promise<AiResult> {
+  if (!aiEnabled()) return { status: "off" };
+  const r = await generate(repo, treeSha, AI_MODEL, PROMPT_VERSION);
+  return r.ok ? { status: "ok", value: r.value } : { status: "error", error: r.error };
 }

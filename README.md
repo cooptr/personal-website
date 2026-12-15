@@ -29,18 +29,23 @@ The projects list is built from the public repos of `github.user`
   libraries/tools found in its files (package.json, manifest.json,
   CMakeLists.txt, Python imports, Dockerfile, ...). Up to 6 per project.
 
-### Claude-written descriptions (projects page only)
+### AI-written descriptions (projects page only)
 
-With `ANTHROPIC_API_KEY` in `.env.local`, the projects page uses a description
-and tags written by Claude (`src/lib/describe.ts`) from each repo's README,
-language mix, file tree, manifest files and a sample of its source files. The
-about page keeps the plain GitHub text.
+With `GEMINI_API_KEY` set (a free key from Google AI Studio), the projects page
+uses a description and tags written by Gemini (`src/lib/describe.ts`) from each
+repo's README, language mix, file tree, manifest files and a sample of its
+source files. The about page keeps the plain GitHub text.
 
-- Claude is only called for a repo when its files change (keyed by the repo's
-  file-tree hash), so an hourly check with no new pushes costs nothing.
-- Results are saved in `.data/ai-descriptions.json` (gitignored). Delete it,
-  or one entry, to force a rewrite; bump `PROMPT_VERSION` after editing the prompt.
-- Without a key, or if a call fails, the GitHub text is used instead.
+- Gemini is only called for a repo when its files change: results are cached
+  with `"use cache: remote"`, keyed by the repo's file-tree hash. An hourly
+  check with no new pushes makes no calls.
+- The model defaults to `gemini-3.8-flash`; set `GEMINI_MODEL` to change it.
+- `/dev/github` has a "rewrite descriptions" button; bump `PROMPT_VERSION` in
+  `describe.ts` after editing the prompt.
+- Without a key, or if a call fails (e.g. the free-tier limit), the GitHub
+  text is used and it retries within minutes.
+- Free-tier prompts may be used by Google to improve its products. The repos
+  are public, so nothing private is sent.
 - Overrides in `github.overrides` still win on both pages.
 
 ### Fixing something that looks off

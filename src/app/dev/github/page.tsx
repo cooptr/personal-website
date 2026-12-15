@@ -5,9 +5,9 @@ import { Suspense } from "react";
 import { checkDevAccess } from "@/lib/devAccess";
 import { PageTitle } from "@/components/PageTitle";
 import { getGithubProjects } from "@/lib/github";
-import { AI_MODEL } from "@/lib/describe";
+import { AI_MODEL, aiEnabled } from "@/lib/describe";
 import { github } from "@/content/site";
-import { forceGithubCheck } from "./actions";
+import { forceGithubCheck, rewriteDescriptions } from "./actions";
 import { CopyButton } from "./CopyButton";
 import type { RepoReport } from "@/lib/github";
 
@@ -21,12 +21,10 @@ function overrideSnippet(r: RepoReport) {
 
 function aiStatus(r: RepoReport) {
   switch (r.ai.status) {
-    case "fresh":
-      return `written just now by ${r.ai.value.model}`;
-    case "saved":
-      return `saved from ${time(r.ai.value.generatedAt)} — repo unchanged since${r.ai.error ? ` (latest attempt failed: ${r.ai.error})` : ""}`;
+    case "ok":
+      return `written ${time(r.ai.value.generatedAt)} by ${r.ai.value.model}; reused until the repo's files change`;
     case "off":
-      return "off — set ANTHROPIC_API_KEY in .env.local";
+      return "off — set GEMINI_API_KEY";
     case "error":
       return `failed: ${r.ai.error}`;
   }
@@ -72,6 +70,15 @@ async function DevGithub() {
         </button>
         <span className="text-sm text-ink-muted">clears the 1-hour cache and fetches github.com/{github.user} now</span>
       </form>
+      <form action={rewriteDescriptions} className="mb-6 flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          className="cursor-pointer border border-olive-dark bg-cream-light px-3 py-1 font-bold text-olive-dark hover:bg-cream-dark"
+        >
+          rewrite descriptions
+        </button>
+        <span className="text-sm text-ink-muted">asks gemini again for every repo, even unchanged ones</span>
+      </form>
 
       <table className="mb-6 w-full border-collapse border border-rule text-sm">
         <tbody>
@@ -86,10 +93,10 @@ async function DevGithub() {
             ],
             ["auth", process.env.GITHUB_TOKEN ? "GITHUB_TOKEN set" : "anonymous (60 requests/hour)"],
             [
-              "claude",
-              process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
-                ? `on — ${AI_MODEL}, only called for repos whose files changed`
-                : "off — set ANTHROPIC_API_KEY in .env.local",
+              "gemini",
+              aiEnabled()
+                ? `on — ${AI_MODEL} (free tier), only called for repos whose files changed`
+                : "off — set GEMINI_API_KEY",
             ],
             ["projects shown", String(data.projects.length)],
           ].map(([k, v]) => (
@@ -134,12 +141,12 @@ async function DevGithub() {
                     <span className="text-ink-muted">({r.page.tagsSource})</span>
                   </span>
                   {r.page.summarySource === "override" && "value" in r.ai && (
-                    <span className="mt-1 block text-xs text-ink-muted">claude says: {r.ai.value.summary}</span>
+                    <span className="mt-1 block text-xs text-ink-muted">gemini says: {r.ai.value.summary}</span>
                   )}
-                  <span className="mt-1 block text-xs text-ink-muted">claude: {aiStatus(r)}</span>
+                  <span className="mt-1 block text-xs text-ink-muted">gemini: {aiStatus(r)}</span>
                   {"value" in r.ai && (
                     <details className="text-xs text-ink-muted">
-                      <summary className="cursor-pointer">files sent to claude ({r.ai.value.filesSent.length})</summary>
+                      <summary className="cursor-pointer">files sent to gemini ({r.ai.value.filesSent.length})</summary>
                       {r.ai.value.filesSent.join(", ")}
                     </details>
                   )}

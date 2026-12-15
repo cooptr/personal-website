@@ -4,7 +4,7 @@
  */
 
 export const site = {
-  name: "your name",
+  name: "Cooper Lew",
   tagline: "a small corner of the internet",
   description: "Personal website — about me and my projects.",
   location: "somewhere, earth",
@@ -65,7 +65,7 @@ export const projects: Project[] = [
 
 export const about = {
   paragraphs: [
-    "Hi — I'm [your name]. Write a few sentences here about who you are, what you do, and what you're interested in.",
+    "Hi — I'm Cooper Lew. Write a few sentences here about who you are, what you do, and what you're interested in.",
     "Add a second paragraph about how you got here, or what you're working toward. Keep it plain and personal.",
   ],
   facts: [

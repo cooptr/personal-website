@@ -13,6 +13,7 @@ import path from "node:path";
 import { github } from "../src/content/site";
 import { AI_MODEL, FALLBACK_MODEL, PROMPT_VERSION, describeRepo } from "../src/lib/describe";
 import type { AiDescriptionFile } from "../src/lib/aiDescriptions";
+import { contentHash } from "../src/lib/contentHash";
 
 const FILE = path.join(process.cwd(), "src/content/ai-descriptions.json");
 const API = "https://api.github.com";
@@ -56,7 +57,7 @@ async function main() {
   let changed = false;
   let failures = 0;
   for (const repo of repos) {
-    const tree = await api<{ sha: string; tree: { path: string; type: string }[] }>(
+    const tree = await api<{ sha: string; tree: { path: string; type: string; sha?: string }[] }>(
       `/repos/${github.user}/${repo.name}/git/trees/${repo.default_branch}?recursive=1`,
     ).catch(() => null);
     const old = saved[repo.name];
@@ -65,9 +66,10 @@ async function main() {
       if (old) next[repo.name] = old;
       continue;
     }
+    const hash = await contentHash(tree.tree);
     // Naming repos on the command line rewrites just those.
     const wanted = only.length === 0 || only.includes(repo.name);
-    const upToDate = old && old.treeSha === tree.sha && old.promptVersion === PROMPT_VERSION && [AI_MODEL, FALLBACK_MODEL].includes(old.model);
+    const upToDate = old && old.treeSha === hash && old.promptVersion === PROMPT_VERSION && [AI_MODEL, FALLBACK_MODEL].includes(old.model);
     if (!wanted || (upToDate && !force && only.length === 0)) {
       if (wanted) console.log(`- ${repo.name}: unchanged`);
       if (old) next[repo.name] = old;
@@ -93,7 +95,7 @@ async function main() {
         readme: readmePath && readmeText ? { path: readmePath, text: readmeText } : null,
         rawBase,
       });
-      next[repo.name] = { ...value, treeSha: tree.sha, promptVersion: PROMPT_VERSION };
+      next[repo.name] = { ...value, treeSha: hash, promptVersion: PROMPT_VERSION };
       changed = true;
       console.log(`✓ ${repo.name}: ${value.summary}`);
     } catch (e) {

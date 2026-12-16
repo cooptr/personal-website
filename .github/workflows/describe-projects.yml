@@ -47,4 +47,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/content/ai-descriptions.json
           git commit -m "Update project descriptions"
-          git push
+          # Someone may have pushed while this ran: replay this one-file commit on top and retry.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1

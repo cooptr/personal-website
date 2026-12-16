@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { extraProjects, fallbackProjects, github, type Project } from "@/content/site";
 import { getAiDescription, type AiResult } from "./aiDescriptions";
+import { contentHash } from "./contentHash";
 
 /*
  * Builds the project list from GitHub.
@@ -30,7 +31,7 @@ type Repo = {
   topics?: string[];
 };
 
-type TreeEntry = { path: string; type: "blob" | "tree" };
+type TreeEntry = { path: string; type: "blob" | "tree"; sha?: string };
 
 export type RepoReport = {
   name: string;
@@ -318,7 +319,7 @@ async function buildRepo(repo: Repo, rate: { value?: GithubResult["rateLimit"] }
   }
 
   // projects page: override → Gemini → the GitHub version above
-  report.ai = getAiDescription(repo.name, tree.sha);
+  report.ai = getAiDescription(repo.name, tree.sha ? await contentHash(tree.tree) : undefined);
   const ai = "value" in report.ai ? report.ai.value : null;
   const removed = new Set(edit.removeTags ?? []);
   report.page = {

@@ -9,6 +9,7 @@ import type { AiDescription } from "./describe";
  * github.overrides in src/content/site.ts.
  */
 
+/** `treeSha` holds contentHash() of the repo's files (see contentHash.ts), despite the older name. */
 export type SavedDescription = AiDescription & { treeSha: string; promptVersion: number };
 export type AiDescriptionFile = Record<string, SavedDescription>;
 
@@ -16,7 +17,7 @@ export type AiResult =
   | { status: "current" | "outdated"; value: SavedDescription }
   | { status: "none" };
 
-/** `treeSha` is the repo's current file-tree hash, if known. */
+/** `treeSha` is the repo's current contentHash(), if known. */
 export function getAiDescription(name: string, treeSha?: string): AiResult {
   const value = (saved as AiDescriptionFile)[name];
   if (!value) return { status: "none" };

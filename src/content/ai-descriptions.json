@@ -32,7 +32,7 @@
       "src/window.cpp",
       "src/window.hpp"
     ],
-    "treeSha": "85c75ad9fc01d5bf0b3049cdc3c37c97b1b9d0b5",
+    "treeSha": "files:eae33018cea3fa3fb88bbc829f561333882951c9d951c8fd945d191ba972efa3",
     "promptVersion": 1
   },
   "movie-night": {
@@ -51,7 +51,7 @@
       "main.py",
       "scrape.py"
     ],
-    "treeSha": "992eed2fc2b10a324760b7c795ee6cce461b5967",
+    "treeSha": "files:5a6902a0dcfee2dfa9985b72b77cf33841be306450344168dbd9b98db9dc30f0",
     "promptVersion": 1
   },
   "personal-website": {
@@ -124,7 +124,7 @@
       "extension/src/sidepanel/api.ts",
       "extension/src/sidepanel/render.ts"
     ],
-    "treeSha": "ab83ff937364938b5cb77014b66984133c9531ce",
+    "treeSha": "files:2c7c7de532dd3390659e87d6eb6a0f8c4c7fefae202cf152b4c543f3f792cd86",
     "promptVersion": 1
   }
 }

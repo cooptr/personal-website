@@ -55,16 +55,16 @@
     "promptVersion": 1
   },
   "personal-website": {
-    "summary": "A personal portfolio site with an old-web aesthetic, built using Next.js App Router and Tailwind CSS. It automatically syncs public GitHub repositories and caches them, featuring automated project descriptions generated via the Gemini API.",
+    "summary": "Personal portfolio website featuring an old-web aesthetic. It aggregates public GitHub projects and uses a GitHub Actions workflow with the Gemini API to write summaries, tracking repository file trees with SHA-256 digests to re-describe only changed repositories.",
     "tags": [
       "typescript",
       "next.js",
-      "tailwind",
       "react",
-      "github api"
+      "tailwind",
+      "gemini"
     ],
-    "model": "gemini-3.5-flash-lite",
-    "generatedAt": "2026-12-16T04:18:45.487Z",
+    "model": "gemini-3.8-flash",
+    "generatedAt": "2026-12-16T04:22:09.527Z",
     "filesSent": [
       "README.md",
       "package.json",
@@ -79,6 +79,7 @@
       "src/components/Sidebar.tsx",
       "src/content/site.ts",
       "src/lib/aiDescriptions.ts",
+      "src/lib/contentHash.ts",
       "src/lib/describe.ts",
       "src/lib/devAccess.ts",
       "src/lib/github.ts",
@@ -87,7 +88,7 @@
       "src/app/dev/github/CopyButton.tsx",
       "src/app/dev/github/page.tsx"
     ],
-    "treeSha": "fd99b84ec8f92ef9e383646f5c07cb85b4ee1700",
+    "treeSha": "files:f639d197bae53fdcc9c9a97bdecad5aaf6dd60ae396f9c1369f6825800832dba",
     "promptVersion": 1
   },
   "ProductMatch": {

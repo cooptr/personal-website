@@ -1,16 +1,16 @@
 {
   "LidarViewer": {
-    "summary": "A 3D point cloud viewer for uncompressed LAS and ASCII PLY files with orbit camera controls. It parses binary LAS headers and transforms coordinates in double precision to eliminate floating-point jitter before uploading interleaved vertex attributes to OpenGL for shader-based recoloring.",
+    "summary": "A point cloud viewer that renders uncompressed LAS and ASCII PLY scans using OpenGL and Dear ImGui. To prevent precision jitter with large georeferenced coordinates, the LAS parser applies scale and offset transformations in double precision before normalizing points into an interleaved VBO.",
     "tags": [
       "c++",
       "opengl",
-      "glfw",
       "imgui",
+      "glfw",
       "glm",
       "cmake"
     ],
     "model": "gemini-3.8-flash",
-    "generatedAt": "2026-12-15T09:06:35.435Z",
+    "generatedAt": "2026-12-16T03:22:52.452Z",
     "filesSent": [
       "README.md",
       "CMakeLists.txt",
@@ -32,39 +32,39 @@
       "src/window.cpp",
       "src/window.hpp"
     ],
-    "treeSha": "3c64fbf88afdb979519db3372e8475cb5e2d19c4",
+    "treeSha": "85c75ad9fc01d5bf0b3049cdc3c37c97b1b9d0b5",
     "promptVersion": 1
   },
   "movie-night": {
-    "summary": "A web scraper for extracting movie titles from Letterboxd watchlists. It determines total page counts from watchlist metadata and fetches paginated HTML asynchronously using aiohttp with concurrency semaphores and randomized delays before parsing DOM nodes with BeautifulSoup.",
+    "summary": "A command-line tool that finds movies shared across multiple Letterboxd watchlists or picks one at random. It scrapes paginated HTML concurrently using aiohttp and BeautifulSoup, using a shared semaphore with randomized delays to throttle requests and matching films by unique URL.",
     "tags": [
       "python",
-      "beautifulsoup",
       "aiohttp",
-      "asyncio",
-      "web scraping"
+      "beautifulsoup",
+      "asyncio"
     ],
     "model": "gemini-3.8-flash",
-    "generatedAt": "2026-12-15T08:43:48.372Z",
+    "generatedAt": "2026-12-16T03:24:20.059Z",
     "filesSent": [
-      "scrape_logic.py",
+      "README.md",
+      "requirements.txt",
+      "main.py",
       "scrape.py"
     ],
-    "treeSha": "209c773ec737ce724651399beee77c20958959c8",
+    "treeSha": "992eed2fc2b10a324760b7c795ee6cce461b5967",
     "promptVersion": 1
   },
   "personal-website": {
-    "summary": "A personal portfolio site built with Next.js and Tailwind CSS featuring an old-web aesthetic. It pulls public repositories via the GitHub API and uses a scheduled GitHub Action with the Gemini API to generate and commit project summaries into version control.",
+    "summary": "A minimal, old-web styled portfolio website built with Next.js App Router and Tailwind CSS, featuring an automated GitHub repository fetcher and AI-assisted project descriptions via Gemini. It uses server-side token caching and an authenticated developer area to manage project metadata and overrides.",
     "tags": [
-      "next.js",
       "typescript",
-      "react",
+      "next.js",
       "tailwind",
-      "gemini",
-      "github api"
+      "react",
+      "gemini"
     ],
-    "model": "gemini-3.8-flash",
-    "generatedAt": "2026-12-15T09:13:57.784Z",
+    "model": "gemini-3.5-flash-lite",
+    "generatedAt": "2026-12-16T03:25:47.815Z",
     "filesSent": [
       "README.md",
       "package.json",
@@ -87,48 +87,44 @@
       "src/app/dev/github/CopyButton.tsx",
       "src/app/dev/github/page.tsx"
     ],
-    "treeSha": "0988175bcc5d244e773b8c15f30667149a7f1897",
+    "treeSha": "7b3186fcd45f5f3dd8fa407464bde8accbaaf25c",
     "promptVersion": 1
   },
   "ProductMatch": {
-    "summary": "Chrome extension and Hono API server for auditing online products against personalized rule profiles. It parses JSON-LD metadata and raw INCI ingredient lists from web pages, evaluating them deterministically against extracted target traits and cached domain rules.",
+    "summary": "A Chrome side-panel extension and API server that finds products similar to a user's favorites and verifies their factual claims. It extracts common traits via LLM, consults Axioms.ai for category rules and claim grading, and checks merchant status using SimplyCodes.",
     "tags": [
       "typescript",
       "chrome extension",
       "hono",
       "vite",
-      "vitest",
-      "nodejs"
+      "docker"
     ],
-    "model": "gemini-3.8-flash",
-    "generatedAt": "2026-12-15T09:18:21.231Z",
+    "model": "gemini-3.5-flash-lite",
+    "generatedAt": "2026-12-16T03:27:00.367Z",
     "filesSent": [
       "README.md",
+      "Dockerfile",
+      "extension/manifest.json",
       "extension/package.json",
-      "extension/public/manifest.json",
       "package.json",
       "server/package.json",
       "shared/package.json",
+      "server/src/app.ts",
       "server/src/index.ts",
       "extension/src/sidepanel/main.ts",
       "extension/vite.config.ts",
       "extension/vitest.config.ts",
       "shared/types.ts",
+      "extension/src/config.ts",
+      "server/src/config.ts",
+      "server/src/services.ts",
+      "server/src/validate.ts",
       "extension/src/background/service-worker.ts",
       "extension/src/content/extractor.ts",
       "extension/src/sidepanel/api.ts",
-      "extension/src/storage/local-store.ts",
-      "server/src/cache/store.ts",
-      "server/src/routes/audit.ts",
-      "server/src/routes/check-status.ts",
-      "server/src/routes/recommend.ts",
-      "server/src/routes/rules.ts",
-      "server/src/services/axioms-client.ts",
-      "server/src/services/inci-parser.ts",
-      "server/src/services/llm.ts",
-      "server/src/services/web-search.ts"
+      "extension/src/sidepanel/render.ts"
     ],
-    "treeSha": "889987f1b8087d05ec2e5b68e8957874bd2065f9",
+    "treeSha": "ab83ff937364938b5cb77014b66984133c9531ce",
     "promptVersion": 1
   }
 }

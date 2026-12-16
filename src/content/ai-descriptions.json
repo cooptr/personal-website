@@ -55,16 +55,16 @@
     "promptVersion": 1
   },
   "personal-website": {
-    "summary": "A minimal, old-web styled portfolio website built with Next.js App Router and Tailwind CSS, featuring an automated GitHub repository fetcher and AI-assisted project descriptions via Gemini. It uses server-side token caching and an authenticated developer area to manage project metadata and overrides.",
+    "summary": "A personal portfolio site with an old-web aesthetic, built using Next.js App Router and Tailwind CSS. It automatically syncs public GitHub repositories and caches them, featuring automated project descriptions generated via the Gemini API.",
     "tags": [
       "typescript",
       "next.js",
       "tailwind",
       "react",
-      "gemini"
+      "github api"
     ],
     "model": "gemini-3.5-flash-lite",
-    "generatedAt": "2026-12-16T03:25:47.815Z",
+    "generatedAt": "2026-12-16T04:18:45.487Z",
     "filesSent": [
       "README.md",
       "package.json",
@@ -87,7 +87,7 @@
       "src/app/dev/github/CopyButton.tsx",
       "src/app/dev/github/page.tsx"
     ],
-    "treeSha": "7b3186fcd45f5f3dd8fa407464bde8accbaaf25c",
+    "treeSha": "fd99b84ec8f92ef9e383646f5c07cb85b4ee1700",
     "promptVersion": 1
   },
   "ProductMatch": {

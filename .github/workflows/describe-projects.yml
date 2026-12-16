@@ -2,6 +2,8 @@
 # and commits src/content/ai-descriptions.json. The commit triggers a deploy.
 name: describe projects
 
+# Started hourly by a cron-job.org job (POST to the workflow_dispatch API),
+# because GitHub's schedule below never fired for this repo; it's kept as a backup.
 on:
   schedule:
     - cron: "17 * * * *"

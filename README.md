@@ -39,6 +39,12 @@ of its source files. The about page keeps the plain GitHub text.
   (`.github/workflows/describe-projects.yml`), hourly. It runs
   `scripts/describe-projects.ts`, which only sends repos whose files changed,
   and commits `src/content/ai-descriptions.json`. That commit redeploys the site.
+- Hourly trigger: GitHub's own `schedule` never fired for this repo, so a
+  cron-job.org job ("personal-website: describe projects (hourly)") calls
+  GitHub's workflow-dispatch API at :17 past every hour. It uses a fine-grained
+  token limited to this repo with Actions read/write, stored only at
+  cron-job.org; it expires after a year, so replace it in that job's headers
+  when it does. The `schedule` in the workflow stays as a backup.
 - The site never calls Gemini itself (a slow call would break builds and refreshes).
 - Setup: add a repository secret `GEMINI_API_KEY` (Settings → Secrets and
   variables → Actions). A free key comes from Google AI Studio.

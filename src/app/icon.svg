@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- olive square, deep-olive border, pixel "C" in cream (colors from src/styles/tokens.css) -->
+  <rect width="16" height="16" fill="#2f3519"/>
+  <rect x="1" y="1" width="14" height="14" fill="#72803f"/>
+  <path fill="#f1e4bb" d="M6 3h6v2H6zM4 5h2v6H4zM6 11h6v2H6z"/>
+</svg>

@@ -68,13 +68,7 @@ export const github = {
    * Hand edits, keyed by repo name. Anything set here wins over GitHub.
    * Delete an entry to go back to what GitHub says.
    */
-  overrides: {
-    // movie-night has no About text or README yet, so its description lives here.
-    "movie-night": {
-      summary:
-        "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
-    },
-  } as Record<string, ProjectOverride>,
+  overrides: {} as Record<string, ProjectOverride>,
 };
 
 /** Projects that aren't public repos (or don't live on GitHub), listed after the rest. */
@@ -102,8 +96,8 @@ export const fallbackProjects: Project[] = [
     name: "movie-night",
     year: "2026",
     summary:
-      "Scrapes a Letterboxd watchlist, fetching every page concurrently, to help pick something to watch.",
-    tags: ["python", "asyncio", "beautifulsoup"],
+      "Reads several people's Letterboxd watchlists and shows the films they all want to see, or picks one at random.",
+    tags: ["python", "asyncio", "aiohttp", "beautifulsoup"],
     href: "https://github.com/cooptr/movie-night",
   },
 ];
